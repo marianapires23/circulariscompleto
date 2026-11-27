@@ -1157,9 +1157,9 @@
       }
 
       try {
-        let resp = await fetch(`/api/perfil/${encodeURIComponent(idStr)}`);
+        let resp = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idStr)}`);
         if (!resp.ok) {
-          resp = await fetch(`/api/perfil?id_usu=${encodeURIComponent(idStr)}`);
+          resp = await fetch(`${API_BASE_URL}/api/perfil?id_usu=${encodeURIComponent(idStr)}`);
         }
         if (resp.ok) {
           const dados = await resp.json();
@@ -1758,7 +1758,7 @@
       let buscouApiCarrinhoComSucesso = false;
 
       try {
-        const response = await fetch(`/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
+        const response = await fetch(`${API_BASE_URL}/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
         if (response.ok) {
           const dadosBanco = await response.json();
           if (Array.isArray(dadosBanco)) {
@@ -1786,7 +1786,7 @@
 
       let todased = [];
       try {
-        const resFeed = await fetch('/api/feed/empresas');
+        const resFeed = await fetch(`${API_BASE_URL}/api/feed/empresas`);
         if (resFeed.ok) {
           const lista = await resFeed.json();
           if (Array.isArray(lista)) todased = lista;
@@ -2564,7 +2564,7 @@
       const idBusca = String(alvo?.empId || alvo?.id || '').trim();
       if (inputEmail && !inputEmail.value && idBusca) {
         try {
-          const resp = await fetch('/api/feed/empresas');
+          const resp = await fetch(`${API_BASE_URL}/api/feed/empresas`);
           if (resp.ok) {
             const lista = await resp.json();
             const registro = Array.isArray(lista)
@@ -2646,7 +2646,7 @@
       }
 
       try {
-        const resp = await fetch('/api/metricas/enviar-email', {
+        const resp = await fetch(`${API_BASE_URL}/api/metricas/enviar-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

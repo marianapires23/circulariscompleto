@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 document.addEventListener("DOMContentLoaded", () => {
   const formCadastro = document.getElementById("formCadastro");
   const inputTelefone = document.getElementById("cadtelefone");
@@ -153,7 +154,7 @@ async function executarCadastroAPI() {
   };
 
   try {
-    const response = await fetch("/cadastrar", {
+    const response = await fetch(`${API_BASE_URL}/cadastrar`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(dados),
@@ -190,7 +191,7 @@ async function buscarDadosCNPJ() {
 
   if (cnpjLimpo.length === 14) {
     try {
-      const response = await fetch(`/consultar-cnpj/${cnpjLimpo}`);
+      const response = await fetch(`${API_BASE_URL}/consultar-cnpj/${cnpjLimpo}`);
 
       if (response.ok) {
         const data = await response.json();

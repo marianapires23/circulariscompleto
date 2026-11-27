@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 let todasEmpresas = [];
 const sidebar = document.getElementById("appSidebar");
 const sidebarOverlay = document.getElementById("sidebarOverlay");
@@ -489,7 +490,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function carregarFeedEmpresas() {
   try {
-    const response = await fetch('/api/feed/empresas');
+    const response = await fetch(`${API_BASE_URL}/api/feed/empresas`);
     if (!response.ok) throw new Error('Erro ao buscar dados do servidor');
 
     const dadosBanco = await response.json();

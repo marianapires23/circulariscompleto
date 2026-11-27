@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 document.addEventListener("DOMContentLoaded", () => {
   const btnOpenChat = document.getElementById("btnOpenChat");
   const btnCloseChat = document.getElementById("btnCloseChat");
@@ -151,7 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const botMsgId = adicionarMensagem("Processando...", "bot");
 
       try {
-        const res = await fetch("/api/chat", {
+        const res = await fetch(`${API_BASE_URL}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ mensagem: texto }),

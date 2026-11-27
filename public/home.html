@@ -1146,6 +1146,7 @@
   </div>
 
   <script>
+    const API_BASE_URL = "https://circulariscompleto.onrender.com";
     const sidebar = document.getElementById("appSidebar");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
     const hamburgerBtn = document.getElementById("hamburgerBtn");
@@ -1559,7 +1560,7 @@
           peso_solicitacao: pesoSolicitacao
         };
 
-        const response = await fetch("/api/carrinho/adicionar", {
+        const response = await fetch(`${API_BASE_URL}/api/carrinho/adicionar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(dados),
@@ -1612,7 +1613,7 @@
           peso_solicitacao: peso === "" ? null : parseFloat(peso),
         };
 
-        const response = await fetch("/api/carrinho/adicionar", {
+        const response = await fetch(`${API_BASE_URL}/api/carrinho/adicionar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(dados),
@@ -1679,7 +1680,7 @@
       if (!el) return;
 
       try {
-        const resp = await fetch("/api/contas/total", { cache: "no-store" });
+        const resp = await fetch(`${API_BASE_URL}/api/contas/total`, { cache: "no-store" });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
         const data = await resp.json();

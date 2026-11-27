@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 const MODEL_URL = "https://teachablemachine.withgoogle.com/models/dLYznee4Q/";
 
 let model = null;
@@ -242,7 +243,7 @@ async function carregarLocalizacaoUsuario() {
     }
 
     try {
-        const response = await fetch(`/api/usuario-logado?id_usu=${idUsuario}`);
+        const response = await fetch(`${API_BASE_URL}/api/usuario-logado?id_usu=${idUsuario}`);
         const data = await response.json();
 
         if (response.ok && data.localizacao) {
@@ -350,7 +351,7 @@ async function cadastrarAnuncio(event) {
     console.log("Enviando dados do anúncio (com foto):", dadosLote);
 
     try {
-        const response = await fetch("/api/produtos", {
+        const response = await fetch(`${API_BASE_URL}/api/produtos`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(dadosLote)

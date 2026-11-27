@@ -1,9 +1,11 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
+
 document.addEventListener('DOMContentLoaded', async () => {
   // Substitua pelo ID do usuário logado (ex: vindo de um Token JWT ou Session)
-  const idUsuario = 1; 
+  const idUsuario = 1;
 
   try {
-    const response = await fetch(`http://localhost:3000/api/perfil/${idUsuario}`);
+    const response = await fetch(`${API_BASE_URL}/api/perfil/${idUsuario}`);
     if (!response.ok) throw new Error('Falha ao carregar perfil');
 
     const dados = await response.json();

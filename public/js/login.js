@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 document.addEventListener("DOMContentLoaded", () => {
   // Referências dos formulários
   const formLogin = document.getElementById("formLogin");
@@ -90,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
       exibirMsgLogin("Autenticando...", "info");
 
       try {
-        const response = await fetch("/login", {
+        const response = await fetch(`${API_BASE_URL}/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ identificador, senha }),
@@ -142,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
       exibirMsgModal("Atualizando senha...", "info");
 
       try {
-        const response = await fetch("/redefinir-senha-direta", {
+        const response = await fetch(`${API_BASE_URL}/redefinir-senha-direta`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, novaSenha }),

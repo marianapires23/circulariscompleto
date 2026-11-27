@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 document.addEventListener("DOMContentLoaded", async () => {
   // ==========================================
   // 1. RECUPERAÇÃO SEGURA DA SESSÃO
@@ -116,9 +117,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   // ==========================================
   async function carregarPerfil() {
     try {
-      let response = await fetch(`/api/perfil/${encodeURIComponent(idUsuario)}`);
+      let response = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idUsuario)}`);
       if (!response.ok) {
-        response = await fetch(`/api/perfil?id_usu=${encodeURIComponent(idUsuario)}`);
+        response = await fetch(`${API_BASE_URL}/api/perfil?id_usu=${encodeURIComponent(idUsuario)}`);
       }
       if (!response.ok) return;
 
@@ -254,7 +255,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.log("Enviando dados do perfil para o banco:", payload);
 
     try {
-      const response = await fetch(`/api/perfil/${encodeURIComponent(idUsuario)}`, {
+      const response = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idUsuario)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -362,7 +363,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       btnSalvarDesc.textContent = "Salvando...";
 
       try {
-        const response = await fetch(`/api/perfil/${encodeURIComponent(idUsuario)}`, {
+        const response = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idUsuario)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ descricao: novoValor }),
@@ -414,7 +415,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!container) return;
 
     try {
-      const response = await fetch(`/api/produtos/usuario/${encodeURIComponent(idUsuario)}`);
+      const response = await fetch(`${API_BASE_URL}/api/produtos/usuario/${encodeURIComponent(idUsuario)}`);
       if (!response.ok) throw new Error(`Status ${response.status}`);
 
       const produtos = await response.json();

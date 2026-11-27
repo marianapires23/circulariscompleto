@@ -862,6 +862,7 @@
     </div>
 
 <script>
+  const API_BASE_URL = "https://circulariscompleto.onrender.com";
   // DECLARAR A FUNÇÃO TOAST NO INÍCIO DO SCRIPT
   let toastTimeout;
   function showToast(message, type = "success") {
@@ -1057,7 +1058,7 @@
   // ==========================================
   async function carregarCategorias() {
     try {
-      const res = await fetch("/api/categorias");
+      const res = await fetch(`${API_BASE_URL}/api/categorias`);
       if (!res.ok) throw new Error("Erro ao buscar categorias");
 
       const categorias = await res.json();
@@ -1085,7 +1086,7 @@
 
     try {
       const response = await fetch(
-        `/api/cooperativa/perfil?id_usu=${encodeURIComponent(idusuario)}`
+        `${API_BASE_URL}/api/cooperativa/perfil?id_usu=${encodeURIComponent(idusuario)}`
       );
       if (!response.ok) throw new Error("Erro ao carregar dados do perfil");
 
@@ -1180,7 +1181,7 @@
     };
 
     try {
-      const response = await fetch("/api/cooperativa/perfil", {
+      const response = await fetch(`${API_BASE_URL}/api/cooperativa/perfil`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(dadosCooperativa),

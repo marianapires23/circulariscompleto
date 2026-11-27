@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Recupera o usuário usando a chave padronizada "usuarioCirculaRis"
   const usuarioSalvo = localStorage.getItem("usuarioCirculaRis");
@@ -37,7 +38,7 @@ async function atualizarTotalContas() {
   if (!el) return;
 
   try {
-    const resp = await fetch("/api/contas/total", { cache: "no-store" });
+    const resp = await fetch(`${API_BASE_URL}/api/contas/total`, { cache: "no-store" });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 
     const data = await resp.json();
@@ -64,7 +65,7 @@ async function carregarFeed() {
   }
 
   try {
-    const response = await fetch(`/api/feed?id_usu=${idUsuario}`);
+    const response = await fetch(`${API_BASE_URL}/api/feed?id_usu=${idUsuario}`);
     const produtos = await response.json();
 
     const containerFeed =

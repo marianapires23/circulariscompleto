@@ -1495,6 +1495,7 @@
   </div>
 
   <script>
+    const API_BASE_URL = "https://circulariscompleto.onrender.com";
     const sidebar = document.getElementById("appSidebar");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
     const hamburgerBtn = document.getElementById("hamburgerBtn");
@@ -1859,7 +1860,7 @@
 
     async function removeItem(idSolicitacao) {
       try {
-        const response = await fetch(`/api/carrinho/${encodeURIComponent(idSolicitacao)}`, { method: "DELETE" });
+        const response = await fetch(`${API_BASE_URL}/api/carrinho/${encodeURIComponent(idSolicitacao)}`, { method: "DELETE" });
         if (!response.ok) throw new Error("Erro ao remover item no servidor");
 
         cartItems = cartItems.filter(item => String(item.id) !== String(idSolicitacao));
@@ -1885,7 +1886,7 @@
       }
 
       try {
-        const response = await fetch(`/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
+        const response = await fetch(`${API_BASE_URL}/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
         if (!response.ok) throw new Error("Erro ao buscar itens do carrinho");
 
         const data = await response.json();

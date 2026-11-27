@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://circulariscompleto.onrender.com";
 let streamCamera = null;
 let fotoBase64Atual = "";
 
@@ -143,7 +144,7 @@ async function classificarNaApiPropria(imagemBase64) {
   }
 
   try {
-    const resposta = await fetch("/api/classificar-residuo", {
+    const resposta = await fetch(`${API_BASE_URL}/api/classificar-residuo`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ imagemBase64 }),
