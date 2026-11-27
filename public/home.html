@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circularis</title>
+  <link rel="icon" type="image/png" href="img/circularis.png" />
+
+  <!-- Fonts Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="global.css" />
+
+  <style>
+    :root {
+      --green-deep: #0a2e20;
+      --green-deep-2: #072217;
+      --green-pale: #bfe0b2;
+      --green-pale-2: #bfe0b2;
+      --green-mid: #264a3b;
+      --green-line: rgba(13, 56, 39, 0.15);
+      --ink: #14201b;
+      --text-dark: #072217;
+      --bg-main: #0a2e20;
+    }
+
+    body {
+      display: flex;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--green-deep);
+    }
+
+    /* MENU LATERAL */
+    .app-sidebar {
+      width: 256px;
+      background: #081a11;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1000;
+      transition: transform .28s ease;
+      transform: translateX(-100%);
+    }
+
+    /* Menu aberto no telemóvel */
+    body.sidebar-open .app-sidebar,
+    .app-sidebar.open {
+      transform: translateX(0) !important;
+    }
+
+    /* No computador, o menu fica visível por padrão e pode ser recolhido */
+    @media (min-width: 769px) {
+      .app-sidebar {
+        transform: translateX(0);
+      }
+
+      body.sidebar-collapsed .app-sidebar {
+        transform: translateX(-100%);
+      }
+
+      body.sidebar-collapsed .app-main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      body.sidebar-collapsed .hamburger-btn {
+        left: 20px;
+      }
+
+      body:not(.sidebar-collapsed) .hamburger-btn {
+        left: 276px;
+      }
+
+      body.sidebar-collapsed .sidebar-overlay {
+        display: none !important;
+      }
+    }
+
+    .brand-sidebar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: white;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 0 8px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .brand-sidebar img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .sidebar-label {
+      margin: 26px 12px 10px;
+      color: #789b85;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 14px;
+      color: #a3c4b0;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: .2s;
+    }
+
+    .sidebar-menu a i {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu li.active a {
+      background: rgba(82, 183, 136, .13);
+      color: #65d69b;
+    }
+
+    .sidebar-menu li.active a {
+      font-weight: 700;
+      box-shadow: inset 3px 0 #52b788;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      padding-top: 16px;
+    }
+
+    .sidebar-footer a {
+      color: #e59b9b;
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer a:hover {
+      background: rgba(255, 100, 100, .08);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(5, 25, 15, .6);
+    }
+
+    /* ===== BOTÃO HAMBÚRGUER ===== */
+    .hamburger-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1200;
+      width: 42px;
+      height: 42px;
+      background: #081a11;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: left 0.28s ease, background 0.2s;
+    }
+
+    .hamburger-btn:hover {
+      background: #0e2a1b;
+    }
+
+    .hamburger-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: #ffffff;
+    }
+
+    .hamburger-btn .icon-close {
+      display: none;
+    }
+
+    /* Troca ícone do botão quando está aberto */
+    body.sidebar-open .hamburger-btn .icon-open {
+      display: none;
+    }
+
+    body.sidebar-open .hamburger-btn .icon-close {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .hamburger-btn {
+        left: 16px;
+        top: 16px;
+      }
+
+      body.sidebar-open .hamburger-btn {
+        left: 200px;
+      }
+
+      .app-sidebar {
+        width: 240px;
+        box-sizing: border-box;
+      }
+
+      /* Exibe a camada escura quando aberto */
+      body.sidebar-open .sidebar-overlay,
+      .sidebar-overlay.show {
+        display: block;
+      }
+    }
+
+    .app-main {
+      margin-left: 0;
+      flex: 1;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--green-deep);
+      transition:
+        margin-left 0.28s ease,
+        width 0.28s ease;
+    }
+
+    /* TOPBAR / STATUS DO HERO */
+    .hero-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      color: #34d399;
+      font-size: 0.85rem;
+    }
+
+    .hero-topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-topbar-links a {
+      color: #cde2d5;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .hero-topbar-links a:hover {
+      color: #ffffff;
+    }
+
+    /* HERO / BANNER QUADRICULADO PADRONIZADO */
+    header.hero,
+    .hero.circularis-hero-grid,
+    .feed-header-card,
+    .perfil-hero {
+      width: 100%;
+      padding: 36px 40px 44px;
+      background-color: var(--green-pale-2) !important;
+      background-image:
+        linear-gradient(to right, rgba(13, 56, 39, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(13, 56, 39, 0.11) 1px, transparent 1px) !important;
+      background-size: 24px 24px !important;
+      background-repeat: repeat !important;
+      color: var(--ink) !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: 1px solid rgba(13, 56, 39, 0.15) !important;
+      border-bottom: 1px solid rgba(13, 56, 39, 0.15) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      box-sizing: border-box;
+    }
+
+    .perfil-hero-toprow,
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .header-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hamburger-inline-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(13, 56, 39, 0.2);
+      color: #0b3323;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-pill,
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(13, 56, 39, 0.2);
+      color: #0b3323;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      width: fit-content;
+    }
+
+    .hero-pill-sep {
+      opacity: 0.45;
+    }
+
+    .hero-right-note,
+    .header-tag-right {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #264a3b;
+    }
+
+    .perfil-hero-kicker,
+    .header-subtitle-tag,
+    header.hero .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #1c4c38 !important;
+      margin-bottom: 8px;
+    }
+
+    .perfil-hero-title,
+    .page-title,
+    header.hero .brand-name,
+    header.hero .hero-headline h2 {
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: var(--text-dark) !important;
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    header.hero .brand-name,
+    header.hero .hero-headline h2 {
+      font-size: 30px;
+      letter-spacing: -0.3px;
+    }
+
+    .perfil-hero-desc,
+    .page-slogan,
+    header.hero .brand-sub,
+    header.hero .hero-headline h3 {
+      font-size: 0.96rem;
+      color: #1c4635 !important;
+      max-width: 680px;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    header.hero .hero-headline h3 {
+      font-size: 20px;
+      font-weight: normal;
+    }
+
+    .perfil-content {
+      width: 100%;
+      padding: 36px 40px 48px;
+      background-color: var(--bg-main);
+    }
+
+    .top-side-by-side {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      margin-bottom: 32px;
+      align-items: stretch;
+    }
+
+    /* Botão Flutuante */
+    .chat-floating-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background-color: #0b5134;
+      color: white;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(25, 109, 70, 0.3);
+      z-index: 1000;
+      transition: transform 0.2s;
+    }
+
+    .chat-floating-btn:hover {
+      transform: scale(1.08);
+    }
+
+    /* Container do Chat */
+    .chat-container {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 350px;
+      height: 450px;
+      min-width: 280px;
+      min-height: 350px;
+      max-width: 90vw;
+      max-height: 80vh;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      resize: both;
+      overflow: hidden;
+      font-family: inherit;
+      z-index: 9999;
+    }
+
+    /* Cabeçalho */
+    .chat-header {
+      background-color: #0b5134;
+      color: white;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #2ecc71;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .btn-close-chat {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Área de Mensagens */
+    .chat-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: #f4f6f5;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .message.bot {
+      background-color: #e2ece9;
+      color: #0b5134;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+
+    .message.user {
+      background-color: #0b5134;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+
+    /* Área do Campo de Texto */
+    .chat-input-area {
+      display: flex;
+      padding: 10px;
+      background-color: #ffffff;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .chat-input-area button {
+      background-color: #0b5134;
+      color: white;
+      border: none;
+      padding: 0 14px;
+      margin-left: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* ================================
+       SOLICITAÇÃO / COTAÇÃO
+    ================================ */
+
+    .solicitacao-box {
+      margin-top: 18px;
+      padding: 18px;
+      background: #f4f8f5;
+      border: 1px solid #cfe0d5;
+      border-radius: 10px;
+      animation: abrirSolicitacao 0.2s ease;
+    }
+
+    @keyframes abrirSolicitacao {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .solicitacao-box h4 {
+      margin: 0 0 6px;
+      color: #0b5134;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 17px;
+    }
+
+    .solicitacao-box p {
+      margin: 0 0 14px;
+      color: #52645a;
+      font-size: 13px;
+    }
+
+    /* Escolha entre quantidade e peso */
+
+    .tipo-solicitacao {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tipo-solicitacao button {
+      padding: 10px;
+      border: 1px solid #bdd0c4;
+      background: #ffffff;
+      color: #0b5134;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .tipo-solicitacao button:hover {
+      background: #e5f0e9;
+      border-color: #0b5134;
+    }
+
+    /* Campos */
+
+    .solicitacao-box label {
+      display: block;
+      margin-bottom: 6px;
+      color: #31483b;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .solicitacao-box input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 11px;
+      border: 1px solid #c5d3ca;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #193126;
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .solicitacao-box input:focus {
+      border-color: #0b5134;
+      box-shadow: 0 0 0 2px rgba(11, 81, 52, 0.08);
+    }
+
+    /* Botão solicitar */
+
+    .btn-confirmar-solicitacao {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 7px;
+      background: #0b5134;
+      color: white;
+      cursor: pointer;
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .btn-confirmar-solicitacao:hover {
+      background: #087443;
+    }
+
+    /* Botão cancelar */
+
+    .btn-cancelar-solicitacao {
+      width: 100%;
+      margin-top: 7px;
+      padding: 9px;
+      border: 1px solid #ccd8d0;
+      border-radius: 7px;
+      background: transparent;
+      color: #65766c;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-cancelar-solicitacao:hover {
+      background: #e9efeb;
+    }
+
+    /* Mensagem */
+
+    #mensagem-solicitacao {
+      margin-top: 10px;
+    }
+
+    /* ================================
+       STATUS DO ORÇAMENTO
+    ================================ */
+
+    .orcamento-status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff8e6;
+      border: 1px solid #ead9a7;
+    }
+
+    .orcamento-status .status-titulo {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #806300;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .orcamento-status .status-titulo::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d9a900;
+    }
+
+    .orcamento-status p {
+      margin: 6px 0 0;
+      color: #6d6140;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Orçamento recebido */
+
+    .orcamento-recebido {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #e9f6ed;
+      border: 1px solid #b9ddc4;
+    }
+
+    .orcamento-recebido .orcamento-label {
+      color: #477056;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .orcamento-recebido .orcamento-valor {
+      margin-top: 3px;
+      color: #0b5134;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .orcamento-recebido p {
+      margin: 4px 0 0;
+      color: #587161;
+      font-size: 12px;
+    }
+
+    /* ESTILO PARA NOTIFICAÇÃO (TOAST) DE PRODUTO ADICIONADO AO CARRINHO */
+    .toast-notification {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background-color: #081a11;
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid #52b788;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 2000;
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+    }
+
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .toast-btn {
+      background: #52b788;
+      color: #081a11;
+      padding: 8px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      transition: background 0.2s;
+    }
+
+    .toast-btn:hover {
+      background: #74c69d;
+    }
+
+    /* ESTILO DOS BOTÕES EM LINHA (LADO A LADO) */
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .card-actions .btn-cart-icon,
+    .card-actions button.primary {
+      flex: 1;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-cart-icon {
+      background: #1e3d2f !important;
+      color: #52b788 !important;
+      border: 1px solid #52b788 !important;
+    }
+
+    .btn-cart-icon:hover {
+      background: #52b788 !important;
+      color: #081a11 !important;
+    }
+
+    .card-company-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #52b788;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      header.hero,
+      .hero.circularis-hero-grid,
+      .feed-header-card,
+      .perfil-hero {
+        padding: 24px 16px;
+      }
+
+      .perfil-content {
+        padding: 24px 16px 36px;
+      }
+
+      .top-side-by-side {
+        grid-template-columns: 1fr;
+      }
+
+      .solicitacao-box {
+        padding: 14px;
+      }
+
+      .tipo-solicitacao {
+        grid-template-columns: 1fr;
+      }
+
+      .toast-notification {
+        width: 90%;
+        box-sizing: border-box;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- MENU LATERAL -->
+  <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
+    <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+
+  <aside class="app-sidebar" id="appSidebar">
+    <div>
+      <a href="home.html" class="brand-sidebar">
+        <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+        <span>Circularis</span>
+      </a>
+
+      <p class="sidebar-label">Menu principal</p>
+
+      <ul class="sidebar-menu">
+        <li class="active"><a href="home.html"><i class="fa-solid fa-house"></i> Início</a></li>
+        <li>
+          <a href="#" onclick="redirecionarPerfil(event)">
+            <i class="fa-solid fa-user"></i> Meu Perfil
+          </a>
+        </li>
+        <li><a href="rae.html"><i class="fa-solid fa-chart-line"></i> Indicadores Estratégicos</a></li>
+        <li><a href="carrinho.html"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</a></li>
+        <li>
+          <a href="feed.html">
+            <i class="fa-solid fa-building"></i> Empresas e Cooperativas
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="login.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta</a>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="app-main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="wrap">
+        <div class="tag">
+          <span><span class="status-dot"></span>PLATAFORMA ATIVA</span>
+          <strong id="totalContasSistema">214</strong> CONTAS CONECTADAS
+        </div>
+        <div class="tag">
+          <span>SUPORTE COMERCIAL</span>
+          <span>MEU PAINEL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEADER / HERO -->
+    <header class="hero">
+      <div class="wrap hero-inner">
+        <div class="brand-row">
+          <a href="home.html" class="brand">
+            <div class="brand-mark">
+              <img src="img/circularis.png" alt="Circularis" onerror="this.style.display = 'none'" />
+            </div>
+            <div>
+              <div class="brand-name">Circularis</div>
+            </div>
+          </a>
+          <div class="brand-actions">
+            <a href="anunciar.html" class="btn btn-primary">Anunciar Lote</a>
+          </div>
+        </div>
+
+        <div class="hero-headline">
+          <div class="eyebrow">Mercado de Resíduos</div>
+          <h2 style="font-size: 30px">
+            Compra e venda de resíduos industriais em escala.
+          </h2>
+          <h3 style="font-size: 20px; font-weight: normal">
+            Conectamos indústrias geradoras e recicladoras verificadas para a
+            negociação transparente e rastreável de insumos e resíduos.
+          </h3>
+        </div>
+
+        <!-- CATEGORIAS -->
+        <div class="categories" id="categories">
+          <div class="cat-chip active" data-cat="todos">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Todos
+          </div>
+          <div class="cat-chip" data-cat="vidro">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M8 2h8l-1 6a5 5 0 0 1-2 4v9a1 1 0 0 1-1 1h-0a1 1 0 0 1-1-1v-9a5 5 0 0 1-2-4z" />
+            </svg>
+            Vidro
+          </div>
+          <div class="cat-chip" data-cat="plástico">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M9 2h6v3l2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7l2-2z" />
+              <path d="M9 10h6" />
+            </svg>
+            Plástico
+          </div>
+          <div class="cat-chip" data-cat="metal">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M3 6h18l-2 14H5z" />
+              <path d="M9 6V4h6v2" />
+            </svg>
+            Metal
+          </div>
+          <div class="cat-chip" data-cat="papel">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="1" />
+              <path d="M7 9h10M7 13h10M7 17h6" />
+            </svg>
+            Papel
+          </div>
+          <div class="cat-chip" data-cat="madeira">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <rect x="3" y="4" width="18" height="12" rx="1" />
+              <path d="M8 20h8M12 16v4" />
+            </svg>
+            Madeira
+          </div>
+          <div class="cat-chip" data-cat="borracha">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <path d="M12 2c3 3 5 6 5 9a5 5 0 0 1-10 0c0-3 2-6 5-9z" />
+            </svg>
+            Borracha
+          </div>
+        </div>
+
+        <!-- BUSCA -->
+        <div class="search-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="Buscar material, empresa ou região..." />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Widget VLibras -->
+    <div vw class="enabled">
+      <div vw-access-button class="active"></div>
+      <div vw-plugin-wrapper>
+        <div class="vw-plugin-top-wrapper"></div>
+      </div>
+    </div>
+
+    <!-- MAIN LISTINGS -->
+    <main>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Feed do Mercado</h2>
+            <p class="sub">Lotes e oportunidades disponíveis na plataforma</p>
+          </div>
+          <div class="sort-row">
+            ORDENAR:
+            <select id="sortSelect" style="background-color: #0e2a1b; color: white">
+              <option value="proximidade" selected>Mais próximos</option>
+              <option value="recentes">Mais recentes</option>
+              <option value="quantidade">Maior quantidade</option>
+              <option value="preco">Menor preço</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- GRID DO FEED -->
+        <div class="grid" id="feedGrid">
+          <!-- Cards injetados via JS -->
+        </div>
+      </div>
+    </main>
+
+    <button type="button" id="btnOpenChat" class="fab" title="Abrir Chat CirculaIA">
+      <i class="fa-solid fa-comments"></i>
+    </button>
+
+    <!-- JANELA DO CHATBOT -->
+    <div id="chatContainer" class="chat-container" style="display: none">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <span class="chat-status-dot"></span>
+          <strong>CirculaIA - Consultora ESG</strong>
+        </div>
+        <button type="button" id="btnCloseChat" class="btn-close-chat">
+          &times;
+        </button>
+      </div>
+
+      <div id="chatMessages" class="chat-messages">
+        <div class="message bot">
+          Olá! Sou a IA do Circularis. Como posso ajudar com a destinação dos
+          seus resíduos ou com metas ambientais hoje?
+        </div>
+      </div>
+
+      <form id="chatForm" class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Pergunte sobre resíduos, CO2..." autocomplete="off" required />
+        <button type="submit" id="btnSendChat">Enviar</button>
+      </form>
+    </div>
+
+    <!-- NOTIFICAÇÃO TOAST DE ADIÇÃO AO CARRINHO -->
+    <div id="cartToast" class="toast-notification">
+      <div class="toast-content">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#52b788" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span id="toastMessage">Lote total adicionado ao carrinho!</span>
+      </div>
+      <a href="carrinho.html" class="toast-btn">Ver Carrinho</a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <h4>CIRCULARIS</h4>
+            <p class="foot-desc">
+              Plataforma de intercâmbio de resíduos industriais focada em economia circular,
+              conformidade ambiental e eficiência logística.
+            </p>
+          </div>
+          <div>
+            <h4>SUPORTE</h4>
+            <ul>
+              <li><a href="#">Central de Ajuda</a></li>
+              <li><a href="#">Termos de Uso</a></li>
+              <li><a href="#">Contato</a></li>
+              <li><a href="#">Privacidade</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 CIRCULARIS — TODOS OS DIREITOS RESERVADOS</span>
+          <span>AMBIENTE SEGURO & CERTIFICADO</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById("appSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+
+    function atualizarBotaoMenu(aberto) {
+      if (!hamburgerBtn) return;
+      hamburgerBtn.setAttribute("aria-expanded", String(aberto));
+      hamburgerBtn.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    }
+
+    function openSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.add("sidebar-open");
+        document.body.classList.remove("sidebar-collapsed");
+      } else {
+        document.body.classList.remove("sidebar-collapsed");
+        document.body.classList.remove("sidebar-open");
+      }
+      atualizarBotaoMenu(true);
+    }
+
+    function closeSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.remove("sidebar-open");
+      } else {
+        document.body.classList.add("sidebar-collapsed");
+        document.body.classList.remove("sidebar-open");
+      }
+      atualizarBotaoMenu(false);
+    }
+
+    function toggleSidebar() {
+      const mobile = window.innerWidth <= 768;
+      const aberto = mobile
+        ? document.body.classList.contains("sidebar-open")
+        : !document.body.classList.contains("sidebar-collapsed");
+      aberto ? closeSidebar() : openSidebar();
+    }
+
+    function redirecionarPerfil(event) {
+      if (event) event.preventDefault();
+
+      const tipoUsuario = localStorage.getItem('tipo_usuario');
+
+      if (tipoUsuario === 'cooperativa') {
+        window.location.href = 'perfil-cooperativa.html';
+      } else {
+        window.location.href = 'perfil.html';
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) {
+        document.body.classList.remove("sidebar-open");
+        atualizarBotaoMenu(!document.body.classList.contains("sidebar-collapsed"));
+      } else {
+        document.body.classList.remove("sidebar-collapsed");
+        atualizarBotaoMenu(document.body.classList.contains("sidebar-open"));
+      }
+    });
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
+
+    document.querySelectorAll(".sidebar-menu a, .sidebar-footer a").forEach((link) => {
+      link.addEventListener("click", () => { if (window.innerWidth <= 768) closeSidebar(); });
+    });
+
+    atualizarBotaoMenu(
+      window.innerWidth <= 768
+        ? document.body.classList.contains("sidebar-open")
+        : !document.body.classList.contains("sidebar-collapsed")
+    );
+  </script>
+
+  <script>
+    let todosProdutos = [];
+    let localizacaoUsuarioLogado = "";
+
+    function formatarImagem(foto, categoria) {
+      if (!foto || foto === "NULL" || foto.trim() === "") {
+        return `https://placehold.co/400x300/0c261c/ffffff?text=${encodeURIComponent(categoria || 'Resíduo')}`;
+      }
+      if (foto.startsWith("data:image/") || foto.startsWith("http://") || foto.startsWith("https://")) {
+        return foto;
+      }
+      if (!foto.includes(".") && foto.length > 50) {
+        return `data:image/jpeg;base64,${foto}`;
+      }
+      return `https://placehold.co/400x300/0c261c/ffffff?text=${encodeURIComponent(categoria || 'Resíduo')}`;
+    }
+
+    async function carregarFeedDoBanco() {
+      const container = document.getElementById("feedGrid");
+
+      container.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 30px; color: #9fc2ab; font-family: 'IBM Plex Mono', monospace;">
+          Carregando resíduos...
+        </div>
+      `;
+
+      try {
+        const rawId = localStorage.getItem("id_usu");
+        const idUsuLogado =
+          rawId && rawId !== "undefined" && rawId !== "null" ? rawId : null;
+
+        const url = idUsuLogado
+          ? `/api/feed?id_usu=${idUsuLogado}`
+          : "/api/feed";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(`Erro HTTP! status: ${response.status}`);
+        }
+
+        const respostaApi = await response.json();
+
+        if (respostaApi.usuario && respostaApi.usuario.localizacao) {
+          localizacaoUsuarioLogado = respostaApi.usuario.localizacao;
+        } else {
+          localizacaoUsuarioLogado = localStorage.getItem("user_localizacao") || "";
+        }
+
+        const produtosDoBanco = Array.isArray(respostaApi)
+          ? respostaApi
+          : respostaApi.data || respostaApi.produtos || [];
+
+        todosProdutos = produtosDoBanco.map((item) => {
+          let qtdTexto = "Não informada";
+          let qtdNumero = 0;
+          let tipoMedida = "quantidade";
+
+          if (
+            item.peso !== null &&
+            item.peso !== undefined &&
+            Number(item.peso) > 0
+          ) {
+            qtdTexto = `${item.peso} kg`;
+            qtdNumero = Number(item.peso);
+            tipoMedida = "peso";
+          } else if (
+            item.quantidade !== null &&
+            item.quantidade !== undefined
+          ) {
+            qtdTexto = `${item.quantidade} un`;
+            qtdNumero = Number(item.quantidade);
+            tipoMedida = "quantidade";
+          }
+
+          const localizacaoProduto = item.localizacao || item.cidade || item.estado || "";
+          const nomeEmpresaVendedora = item.nome_emp || item.empresa || item.razao_social || "Empresa Vendedora";
+
+          return {
+            id: item.id_prodvenda,
+            cat: (item.categoria || "GERAL").toLowerCase(),
+            tag: item.categoria || "GERAL",
+            name: item.nome_prod || "Sem nome",
+            empresa: nomeEmpresaVendedora,
+            qty: qtdTexto,
+            quantidadeNum: qtdNumero,
+            tipoMedida: tipoMedida,
+            pesoBruto: item.peso ? Number(item.peso) : null,
+            quantBruta: item.quantidade ? Number(item.quantidade) : null,
+            precoNum: Number(item.preco || 0),
+            price: Number(item.preco || 0).toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+            }),
+            city: localizacaoProduto || "Local não informado",
+            img: formatarImagem(item.foto || item.imagem, item.categoria),
+          };
+        });
+
+        aplicarFiltrosEOrdenacao();
+
+      } catch (error) {
+        console.error("Erro ao carregar o feed:", error);
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 30px; color: #ff6b6b; font-family: 'IBM Plex Mono', monospace;">
+            Erro ao carregar o feed de resíduos.
+          </div>
+        `;
+      }
+    }
+
+    function aplicarFiltrosEOrdenacao() {
+      const activeChip = document.querySelector(".cat-chip.active");
+      const categoriaSelecionada = activeChip
+        ? activeChip.dataset.cat.toLowerCase()
+        : "todos";
+      const termoBusca = (
+        document.getElementById("searchInput")?.value || ""
+      ).toLowerCase();
+      const tipoOrdenacao =
+        document.getElementById("sortSelect")?.value || "proximidade";
+
+      let resultado = todosProdutos.filter((m) => {
+        const bateCategoria =
+          categoriaSelecionada === "todos" || m.cat === categoriaSelecionada;
+        const bateBusca =
+          m.name.toLowerCase().includes(termoBusca) ||
+          m.city.toLowerCase().includes(termoBusca) ||
+          m.empresa.toLowerCase().includes(termoBusca) ||
+          m.tag.toLowerCase().includes(termoBusca);
+
+        return bateCategoria && bateBusca;
+      });
+
+      if (tipoOrdenacao === "quantidade") {
+        resultado.sort((a, b) => b.quantidadeNum - a.quantidadeNum);
+      } else if (tipoOrdenacao === "preco") {
+        resultado.sort((a, b) => a.precoNum - b.precoNum);
+      } else if (tipoOrdenacao === "recentes") {
+        resultado.sort((a, b) => b.id - a.id);
+      }
+
+      renderFeed(resultado);
+    }
+
+    function renderFeed(list) {
+      const container = document.getElementById("feedGrid");
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 30px; color: #9fc2ab; font-family: 'IBM Plex Mono', monospace;">
+            Nenhum lote encontrado no feed.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((m) => createCardHTML(m)).join("");
+
+      requestAnimationFrame(() => {
+        focarProdutoNaHome();
+      });
+    }
+
+    function createCardHTML(m) {
+      const imagemSrc = m.img || `https://placehold.co/400x300/0c261c/ffffff?text=${encodeURIComponent(m.tag)}`;
+
+      return `
+<div class="card" id="produto-${m.id}" data-id-produto="${m.id}">
+  <div class="card-media" style="position: relative; overflow: hidden; height: 180px;">
+    <img src="${imagemSrc}" alt="${m.name}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='https://placehold.co/400x300/0c261c/ffffff?text=${encodeURIComponent(m.tag)}'">
+    <span class="card-tag" style="position: absolute; top: 10px; left: 10px; z-index: 2;">${m.tag}</span>
+  </div>
+
+  <div class="card-body">
+    <h3>${m.name}</h3>
+
+    <div class="card-company-name">
+      <i class="fa-solid fa-building"></i> ${m.empresa}
+    </div>
+
+    <div class="card-meta" style="margin-top: 10px;">
+      <div class="meta-line">
+        <span class="k">Quantidade</span>
+        <span class="v">${m.qty}</span>
+      </div>
+
+      <div class="meta-line">
+        <span class="k">Valor est.</span>
+        <span class="v price">R$ ${m.price}</span>
+      </div>
+    </div>
+
+    <div class="card-loc">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" width="16" height="16">
+        <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/>
+        <circle cx="12" cy="9" r="2.5"/>
+      </svg>
+      ${m.city}
+    </div>
+
+    <div class="card-actions">
+      <button class="btn-cart-icon" onclick="adicionarTotalAoCarrinho(${m.id})" title="Adicionar Lote Inteiro ao Carrinho">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        Add
+      </button>
+
+      <button class="primary" onclick="abrirSolicitacao(${m.id})">
+        Cotação
+      </button>
+    </div>
+
+    <div id="solicitacao-${m.id}" class="solicitacao-box" style="display:none;">
+      <h4>Solicitar este lote</h4>
+
+      <p>
+        Informe quanto deseja adquirir. Você poderá receber um
+        orçamento da empresa responsável pelo lote.
+      </p>
+
+      <div class="tipo-solicitacao">
+        <button type="button" onclick="selecionarTipo(${m.id}, 'quantidade')">
+          Por quantidade
+        </button>
+
+        <button type="button" onclick="selecionarTipo(${m.id}, 'peso')">
+          Por peso (kg)
+        </button>
+      </div>
+
+      <div id="campo-quantidade-${m.id}" style="display:none;">
+        <label for="quantidade-${m.id}">Quantidade desejada</label>
+        <input type="number" id="quantidade-${m.id}" min="1" step="1" placeholder="Ex.: 50">
+      </div>
+
+      <div id="campo-peso-${m.id}" style="display:none;">
+        <label for="peso-${m.id}">Peso desejado (kg)</label>
+        <input type="number" id="peso-${m.id}" min="0.01" step="0.01" placeholder="Ex.: 250.50">
+      </div>
+
+      <button type="button" class="btn-confirmar-solicitacao" onclick="adicionarAoCarrinho(${m.id})">
+        Enviar solicitação
+      </button>
+
+      <button type="button" class="btn-cancelar-solicitacao" onclick="fecharSolicitacao(${m.id})">
+        Cancelar
+      </button>
+
+      <div id="mensagem-solicitacao-${m.id}"></div>
+    </div>
+  </div>
+</div>
+      `;
+    }
+
+    function abrirSolicitacao(idProduto) {
+      const box = document.getElementById(`solicitacao-${idProduto}`);
+      if (box) {
+        box.style.display = "block";
+      }
+    }
+
+    function fecharSolicitacao(idProduto) {
+      const box = document.getElementById(`solicitacao-${idProduto}`);
+      if (box) {
+        box.style.display = "none";
+      }
+
+      document.getElementById(`campo-quantidade-${idProduto}`).style.display = "none";
+      document.getElementById(`campo-peso-${idProduto}`).style.display = "none";
+      document.getElementById(`quantidade-${idProduto}`).value = "";
+      document.getElementById(`peso-${idProduto}`).value = "";
+    }
+
+    function selecionarTipo(idProduto, tipo) {
+      const campoQuantidade = document.getElementById(`campo-quantidade-${idProduto}`);
+      const campoPeso = document.getElementById(`campo-peso-${idProduto}`);
+      const quantidade = document.getElementById(`quantidade-${idProduto}`);
+      const peso = document.getElementById(`peso-${idProduto}`);
+
+      if (tipo === "quantidade") {
+        campoQuantidade.style.display = "block";
+        campoPeso.style.display = "none";
+        peso.value = "";
+      } else {
+        campoQuantidade.style.display = "none";
+        campoPeso.style.display = "block";
+        quantidade.value = "";
+      }
+    }
+
+    function exibirNotificacaoCarrinho(texto) {
+      const toast = document.getElementById("cartToast");
+      const msg = document.getElementById("toastMessage");
+      msg.textContent = texto;
+
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 4000);
+    }
+
+    async function adicionarTotalAoCarrinho(idProduto) {
+      try {
+        const rawId = localStorage.getItem("id_usu");
+
+        if (!rawId || rawId === "undefined" || rawId === "null") {
+          alert("Usuário não identificado. Faça login novamente.");
+          return;
+        }
+
+        const idUsuario = parseInt(rawId, 10);
+        const produto = todosProdutos.find(p => p.id === idProduto);
+
+        if (!produto) {
+          alert("Produto não encontrado.");
+          return;
+        }
+
+        let quantSolicitacao = null;
+        let pesoSolicitacao = null;
+
+        if (produto.tipoMedida === "peso") {
+          pesoSolicitacao = produto.quantidadeNum > 0 ? produto.quantidadeNum : (produto.pesoBruto || 1);
+        } else {
+          quantSolicitacao = produto.quantidadeNum > 0 ? produto.quantidadeNum : (produto.quantBruta || 1);
+        }
+
+        const dados = {
+          id_usu: idUsuario,
+          id_prodvenda: parseInt(idProduto, 10),
+          quant_solicitacao: quantSolicitacao,
+          peso_solicitacao: pesoSolicitacao
+        };
+
+        const response = await fetch("/api/carrinho/adicionar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dados),
+        });
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+          throw new Error(resultado.error || "Erro ao adicionar produto.");
+        }
+
+        exibirNotificacaoCarrinho(`Lote de "${produto.name}" (${produto.qty}) adicionado ao carrinho!`);
+
+      } catch (error) {
+        console.error("Erro ao adicionar ao carrinho:", error);
+        alert(error.message || "Erro ao adicionar produto ao carrinho.");
+      }
+    }
+
+    async function adicionarAoCarrinho(idProduto) {
+      try {
+        const rawId = localStorage.getItem("id_usu");
+
+        if (!rawId || rawId === "undefined" || rawId === "null") {
+          alert("Usuário não identificado. Faça login novamente.");
+          return;
+        }
+
+        const idUsuario = parseInt(rawId, 10);
+        const campoQuantidade = document.getElementById(`quantidade-${idProduto}`);
+        const campoPeso = document.getElementById(`peso-${idProduto}`);
+
+        const quantidade = campoQuantidade ? campoQuantidade.value.trim() : "";
+        const peso = campoPeso ? campoPeso.value.trim() : "";
+
+        if (quantidade === "" && peso === "") {
+          alert("Informe uma quantidade ou um peso.");
+          return;
+        }
+
+        if (quantidade !== "" && peso !== "") {
+          alert("Informe somente quantidade ou peso.");
+          return;
+        }
+
+        const dados = {
+          id_usu: idUsuario,
+          id_prodvenda: parseInt(idProduto, 10),
+          quant_solicitacao: quantidade === "" ? null : parseInt(quantidade, 10),
+          peso_solicitacao: peso === "" ? null : parseFloat(peso),
+        };
+
+        const response = await fetch("/api/carrinho/adicionar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dados),
+        });
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+          throw new Error(resultado.error || "Erro ao criar solicitação.");
+        }
+
+        const produto = todosProdutos.find(p => p.id === idProduto);
+        const qtdTexto = quantidade !== "" ? `${quantidade} un` : `${peso} kg`;
+
+        exibirNotificacaoCarrinho(`Solicitação de ${qtdTexto} de "${produto ? produto.name : 'Produto'}" adicionada ao carrinho!`);
+
+        const box = document.getElementById(`solicitacao-${idProduto}`);
+        if (box) {
+          box.style.display = "block";
+          box.innerHTML = `
+            <div class="orcamento-status">
+              <div class="status-titulo">Solicitação Enviada</div>
+              <p><strong>Valor estimado:</strong></p>
+              <h3 style="color: #2e7d32; margin: 8px 0;">R$ ${resultado.orcamento || '0,00'}</h3>
+              <p>
+                Sua solicitação foi enviada e adicionada ao carrinho.
+                Aguarde a confirmação do orçamento final.
+              </p>
+            </div>
+          `;
+        }
+
+      } catch (error) {
+        console.error("Erro ao adicionar ao carrinho:", error);
+        alert(error.message || "Erro ao criar solicitação.");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      carregarFeedDoBanco();
+
+      const searchInput = document.getElementById("searchInput");
+      if (searchInput) {
+        searchInput.addEventListener("input", aplicarFiltrosEOrdenacao);
+      }
+
+      const sortSelect = document.getElementById("sortSelect");
+      if (sortSelect) {
+        sortSelect.addEventListener("change", aplicarFiltrosEOrdenacao);
+      }
+
+      const chips = document.querySelectorAll(".cat-chip");
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chips.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          aplicarFiltrosEOrdenacao();
+        });
+      });
+    });
+
+    async function atualizarTotalContas() {
+      const el = document.getElementById("totalContasSistema");
+      if (!el) return;
+
+      try {
+        const resp = await fetch("/api/contas/total", { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        const data = await resp.json();
+        const total = Number(data.total);
+
+        if (!Number.isNaN(total)) {
+          el.textContent = total.toLocaleString("pt-BR");
+        }
+      } catch (e) {
+        console.error("Não foi possível atualizar o total de contas:", e);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", atualizarTotalContas);
+
+    function focarProdutoNaHome() {
+      const params = new URLSearchParams(window.location.search);
+      const idAlvo = params.get('id') || sessionStorage.getItem('produtoDestinoHome');
+      if (!idAlvo) return;
+
+      const cardAlvo =
+        document.querySelector(`[data-id-produto="${CSS.escape(idAlvo)}"]`) ||
+        document.getElementById(`produto-${idAlvo}`);
+
+      if (cardAlvo) {
+        cardAlvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        cardAlvo.style.outline = '3px solid #16a34a';
+        cardAlvo.style.transition = 'outline-color 0.4s ease';
+        setTimeout(() => {
+          cardAlvo.style.outline = '';
+        }, 2500);
+        sessionStorage.removeItem('produtoDestinoHome');
+      }
+    }
+  </script>
+
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    if (window.VLibras && window.VLibras.Widget) {
+      new window.VLibras.Widget("https://vlibras.gov.br/app");
+    }
+  </script>
+  <script src="js/chat.js"></script>
+</body>
+
+</html>

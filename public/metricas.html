@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circularis • Métricas & Ranking</title>
+
+  <!-- Bibliotecas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link rel="icon" type="image/png" href="img/circularis.png" />
+
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    :root {
+      --bg-sidebar: #051a14;
+      --sidebar-item-active: #0d382c;
+      --sidebar-text: #a1b2a8;
+      --bg-header: #b6d8bd;
+      --bg-main: #0b2920;
+      --bg-grid-line: rgba(13, 35, 26, 0.08);
+      --green-dark: #071f18;
+      --green-accent: #0f4033;
+      --green-light: #2e7d32;
+      --card-bg: #ffffff;
+      --text-dark: #071f18;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      color: #ffffff;
+    }
+
+    /* MENU LATERAL */
+    .app-sidebar {
+      width: 256px;
+      background: #081a11;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1000;
+      transition: transform .28s ease;
+      transform: translateX(-100%);
+    }
+
+    body.sidebar-open .app-sidebar,
+    .app-sidebar.open {
+      transform: translateX(0) !important;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+      transition: margin-left 0.28s ease, width 0.28s ease;
+    }
+
+    @media (min-width: 769px) {
+      .app-sidebar {
+        transform: translateX(0);
+      }
+
+      .main-wrapper {
+        margin-left: 256px;
+        width: calc(100% - 256px);
+      }
+
+      body.sidebar-collapsed .app-sidebar {
+        transform: translateX(-100%);
+      }
+
+      body.sidebar-collapsed .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      body.sidebar-collapsed .hamburger-btn {
+        left: 20px;
+      }
+
+      body:not(.sidebar-collapsed) .hamburger-btn {
+        left: 276px;
+      }
+
+      body.sidebar-collapsed .sidebar-overlay {
+        display: none !important;
+      }
+    }
+
+    .brand-sidebar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: white;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 0 8px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .brand-sidebar img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .sidebar-label {
+      margin: 26px 12px 10px;
+      color: #789b85;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 14px;
+      color: #a3c4b0;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: .2s;
+    }
+
+    .sidebar-menu a i {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu li.active a {
+      background: rgba(82, 183, 136, .13);
+      color: #65d69b;
+    }
+
+    .sidebar-menu li.active a {
+      font-weight: 700;
+      box-shadow: inset 3px 0 #52b788;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      padding-top: 16px;
+    }
+
+    .sidebar-footer a {
+      color: #e59b9b;
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer a:hover {
+      background: rgba(255, 100, 100, .08);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(5, 25, 15, .6);
+    }
+
+    .hamburger-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1200;
+      width: 42px;
+      height: 42px;
+      background: #081a11;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: left 0.28s ease, background 0.2s;
+    }
+
+    .hamburger-btn:hover { background: #0e2a1b; }
+    .hamburger-btn svg { width: 20px; height: 20px; stroke: #ffffff; }
+    .hamburger-btn .icon-close { display: none; }
+
+    body.sidebar-open .hamburger-btn .icon-open { display: none; }
+    body.sidebar-open .hamburger-btn .icon-close { display: block; }
+
+    @media (max-width: 768px) {
+      .hamburger-btn { left: 16px; top: 16px; }
+      body.sidebar-open .hamburger-btn { left: 200px; }
+      .app-sidebar { width: 240px; box-sizing: border-box; }
+      body.sidebar-open .sidebar-overlay, .sidebar-overlay.show { display: block; }
+    }
+
+    /* Cabeçalho Quadriculado Claro */
+    .header-section {
+      background-color: var(--bg-header);
+      background-image: linear-gradient(var(--bg-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-dark);
+      padding: 30px 40px 30px 60px;
+    }
+
+    .top-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f4033;
+    }
+
+    .top-nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.75rem;
+      color: #274e3f;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .hero-subtitle {
+      font-size: 0.95rem;
+      color: #1e4537;
+      margin-bottom: 25px;
+      max-width: 650px;
+      line-height: 1.5;
+      font-weight: bold;
+    }
+
+    /* Painel Sliders Customizados */
+    .custom-weights-panel {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(15, 64, 51, 0.2);
+      border-radius: 12px;
+      padding: 20px 25px;
+      margin-top: 10px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 12px;
+    }
+
+    .slider-group:first-child {
+      margin-top: 0;
+    }
+
+    .slider-group label {
+      min-width: 190px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0b2920;
+    }
+
+    .slider-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--green-dark);
+    }
+
+    .slider-value {
+      min-width: 45px;
+      font-weight: 800;
+      color: var(--green-light);
+    }
+
+    /* BOTÕES DE DIVISÃO DA PÁGINA (ABAS) + EXPORTAÇÃO PDF */
+    .view-toggle-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 25px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #a3c4b0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(82, 183, 136, 0.2);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: #2e7d32;
+      color: #ffffff;
+      border-color: #2e7d32;
+      box-shadow: 0 4px 14px rgba(46, 125, 50, 0.35);
+    }
+
+    .export-actions-bar {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .btn-export-pdf {
+      background: #173161;
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-export-pdf:hover {
+      background: #082c6d;
+    }
+
+    /* Área do Dashboard Escura */
+    .content-section {
+      background-color: var(--bg-main);
+      padding: 30px 40px;
+      flex: 1;
+    }
+
+    /* Toast / Banner de Pontuação Recebida */
+    .toast-pontuacao {
+      display: none;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-left: 6px solid #16a34a;
+      color: #14532d;
+      padding: 14px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    .table-card {
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .table-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 18px;
+      color: var(--text-dark);
+      font-weight: 800;
+    }
+
+    .winner-banner {
+      background-color: #f0fdf4;
+      border-left: 6px solid #16a34a;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .metrics-table th {
+      background-color: #f4f8f5;
+      padding: 14px 12px;
+      font-size: 0.8rem;
+      border-bottom: 2px solid #e0e0e0;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metrics-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.85rem;
+      color: #222;
+    }
+
+    .comparacao-gasto-box {
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .btn-partner {
+      background-color: var(--green-dark);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-partner:hover { background-color: #123d30; }
+
+    .btn-agendar {
+      background-color: #0288d1;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-qrcode {
+      background-color: #2e7d32;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-excluir-linha {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.75rem;
+      transition: background 0.2s;
+    }
+    .btn-excluir-linha:hover { background: #fecaca; }
+
+    /* Modais */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 28px;
+      border-radius: 14px;
+      width: 90%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-close {
+      background: #e0e0e0;
+      color: #333;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-send {
+      background: var(--green-dark);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-success {
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-simular {
+      background: #0288d1;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+
+    .pending-card {
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      color: #0d47a1;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MENU LATERAL -->
+  <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
+    <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+
+  <aside class="app-sidebar" id="appSidebar">
+    <div>
+      <a href="home.html" class="brand-sidebar">
+        <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+        <span>Circularis</span>
+      </a>
+
+      <p class="sidebar-label">Menu principal</p>
+
+      <ul class="sidebar-menu">
+        <li><a href="home.html"><i class="fa-solid fa-house"></i> Início</a></li>
+        <li>
+          <a href="#" onclick="redirecionarPerfil(event)">
+            <i class="fa-solid fa-user"></i> Meu Perfil
+          </a>
+        </li>
+        <li class="active"><a href="metricas.html"><i class="fa-solid fa-chart-line"></i> Indicadores Estratégicos</a></li>
+        <li><a href="carrinho.html"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</a></li>
+        <li>
+          <a href="feed.html">
+            <i class="fa-solid fa-building"></i> Empresas e Cooperativas
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="login.html" onclick="sairDaConta(event)"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta</a>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+  <div class="main-wrapper">
+
+    <!-- HEADER QUADRICULADO CLARO -->
+    <header class="header-section">
+      <div class="top-status">
+        <div class="status-badge">
+          <span style="color:#2e7d32;">●</span> <span id="badge-conta-ativa">PLATAFORMA ATIVA</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:20px;">
+        </div>
+      </div>
+
+      <h1 class="hero-title">Análise de Métricas & Desempenho</h1>
+      <p class="hero-subtitle">Propostas comerciais, simulação tarifária e qualificação de parceiros da Economia Circular.</p>
+
+      <!-- PAINEL DE SLIDERS DE CRITÉRIO (INDÚSTRIA) -->
+      <section class="custom-weights-panel" id="panel-sliders-industria">
+        <div class="slider-group">
+          <label>💰 Importância do Preço:</label>
+          <input type="range" id="weight-preco" min="0" max="100" value="50" oninput="atualizarRankingCustomizado()">
+          <span class="slider-value" id="val-preco">50%</span>
+        </div>
+        <div class="slider-group">
+          <label>📍 Importância da Distância:</label>
+          <input type="range" id="weight-distancia" min="0" max="100" value="30" oninput="atualizarRankingCustomizado()">
+          <span class="slider-value" id="val-distancia">30%</span>
+        </div>
+        <div class="slider-group">
+          <label>⭐ Importância da Avaliação:</label>
+          <input type="range" id="weight-avaliacao" min="0" max="100" value="20" oninput="atualizarRankingCustomizado()">
+          <span class="slider-value" id="val-avaliacao">20%</span>
+        </div>
+      </section>
+
+      <!-- PAINEL DE SLIDERS DE CRITÉRIO (COOPERATIVAS) -->
+      <section class="custom-weights-panel" id="panel-sliders-cooperativa" style="display: none;">
+        <div class="slider-group">
+          <label>💰 Importância do Preço:</label>
+          <input type="range" id="coop-weight-preco" min="0" max="100" value="60" oninput="atualizarRankingCooperativas()">
+          <span class="slider-value" id="coop-val-preco">60%</span>
+        </div>
+        <div class="slider-group">
+          <label>📍 Importância da Distância:</label>
+          <input type="range" id="coop-weight-distancia" min="0" max="100" value="40" oninput="atualizarRankingCooperativas()">
+          <span class="slider-value" id="coop-val-distancia">40%</span>
+        </div>
+      </section>
+    </header>
+
+    <!-- SEÇÃO DE DASHBOARD ESCURA -->
+    <main class="content-section">
+
+      <!-- NOTIFICAÇÃO DE PONTUAÇÃO ADICIONADA -->
+      <div class="toast-pontuacao" id="toast-pontuacao">
+        <span id="toast-pontuacao-texto">🎉 +10 pontos atribuídos ao score!</span>
+        <button onclick="document.getElementById('toast-pontuacao').style.display='none'" style="background:none; border:none; font-weight:800; cursor:pointer; color:#14532d; font-size:1rem;">✕</button>
+      </div>
+
+      <!-- BARRA DE DIVISÃO (INDÚSTRIA VS COOPERATIVA) + EXPORTAÇÃO PDF -->
+      <div class="view-toggle-bar">
+        <button id="btn-tab-industria" class="tab-btn active" onclick="trocarAba('industria')">
+          <i class="fa-solid fa-industry"></i> Indústrias & Resíduos
+        </button>
+        <button id="btn-tab-cooperativa" class="tab-btn" onclick="trocarAba('cooperativa')">
+          <i class="fa-solid fa-recycle"></i> Cooperativas de Coleta
+        </button>
+
+        <div class="export-actions-bar">
+          <button type="button" class="btn-export-pdf" onclick="exportarRelatorioPDF()">
+            <i class="fa-solid fa-file-pdf"></i> Gerar PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- VISÃO 1: INDÚSTRIAS -->
+      <section id="sec-industria" class="table-card">
+        <h3>Ranking & Parcerias por Produto</h3>
+        <div id="container-tabelas-industria"></div>
+      </section>
+
+      <!-- VISÃO 2: COOPERATIVAS -->
+      <section id="container-cooperativas-calculo" class="table-card" style="display: none;"></section>
+
+    </main>
+  </div>
+
+  <!-- MODAL 1: ENVIAR PROPOSTA / RELATÓRIO POR E-MAIL (MAILTO) -->
+  <div class="modal-overlay" id="modal-parceria">
+    <div class="modal-box" style="text-align:left;">
+      <h3>📧 Propor Parceria por E-mail</h3>
+      <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">Insira o e-mail de contacto para abrir seu aplicativo de e-mail com a proposta:</p>
+
+      <label style="font-weight:bold; font-size:0.8rem;">Empresa / Cooperativa Alvo:</label>
+      <input type="text" id="email-empresa-nome" readonly>
+
+      <label style="font-weight:bold; font-size:0.8rem;">E-mail do Destinatário:</label>
+      <input type="email" id="email-destino-real" placeholder="exemplo@empresa.com" required>
+
+      <div class="modal-actions" style="justify-content: flex-end;">
+        <button class="btn-close" onclick="fecharModal('modal-parceria')">Cancelar</button>
+        <button class="btn-send" id="btn-enviar-proposta-email" onclick="dispararPropostaEPerguntarAcordo()">🚀 Enviar Proposta por E-mail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PERGUNTAR SE O ACORDO FOI FECHADO -->
+  <div class="modal-overlay" id="modal-pergunta-acordo">
+    <div class="modal-box">
+      <div style="font-size:2.5rem; margin-bottom:10px;">🤝</div>
+      <h3>Proposta Preparada!</h3>
+      <p style="font-size:0.9rem; color:#555; margin: 10px 0 20px 0;">
+        Seu cliente de e-mail foi acionado.<br><b>A parceria/acordo foi fechada com sucesso?</b>
+      </p>
+      <div class="modal-actions">
+        <button class="btn-close" onclick="fecharModal('modal-pergunta-acordo')">Não, em negociação</button>
+        <button class="btn-success" onclick="confirmarParceriaETrocarBotao()">Sim, fechar acordo!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: AGENDAR A DATA DA ENTREGA -->
+  <div class="modal-overlay" id="modal-agendar-data">
+    <div class="modal-box" style="text-align:left;">
+      <div style="font-size:2.5rem; text-align:center; margin-bottom:10px;">📅</div>
+      <h3 style="text-align:center;">Agendar Data da Entrega / Coleta</h3>
+      <p style="font-size:0.85rem; color:#666; margin-bottom:15px; text-align:center;">
+        Qual foi a data estabelecida entre as partes?
+      </p>
+
+      <label style="font-weight:bold; font-size:0.8rem;">Data Prevista:</label>
+      <input type="date" id="inp-data-agendada">
+
+      <div class="modal-actions" style="justify-content: center;">
+        <button class="btn-close" onclick="fecharModal('modal-agendar-data')">Cancelar</button>
+        <button class="btn-success" onclick="salvarDataEGerarQRCode()">Confirmar Agendamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: EXIBIÇÃO DO QR CODE -->
+  <div class="modal-overlay" id="modal-qrcode">
+    <div class="modal-box">
+      <h3>📱 QR Code de Validação da Carga</h3>
+      <p style="font-size: 0.85rem; color: #666; margin-top:5px;">
+        Validação de entrega/coleta e pontuação no Ranking Circularis.
+      </p>
+
+      <div id="box-agendado-futuro" style="display: none;">
+        <div class="pending-card">
+          🗓️ <b>OPERAÇÃO AGENDADA</b><br><br>
+          Está agendada para o dia <b id="disp-data-pendente">--/--/----</b>.<br>
+          O QR Code de validação só estará disponível no dia correspondente.
+        </div>
+        <button class="btn-simular" onclick="simularChegadaDoDia()">
+          ⏩ Simular Chegada do Dia (Hoje)
+        </button>
+      </div>
+
+      <div id="box-qrcode-liberado" style="display: none;"></div>
+
+      <div class="modal-actions" style="margin-top: 15px;">
+        <button class="btn-close" onclick="fecharModal('modal-qrcode')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.toggle('sidebar-open');
+      } else {
+        document.body.classList.toggle('sidebar-collapsed');
+      }
+    }
+
+    function closeSidebar() {
+      document.body.classList.remove('sidebar-open');
+    }
+
+    function obterDataHojeLocal() {
+      const agora = new Date();
+      const ano = agora.getFullYear();
+      const mes = String(agora.getMonth() + 1).padStart(2, '0');
+      const dia = String(agora.getDate()).padStart(2, '0');
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function obterObjetoUsuarioStorage() {
+      const chaves = ['usuarioCirculaRis', 'usuarioLogado', 'usuario', 'empresa', 'user', 'dadosUsuario'];
+      let combinado = {};
+      for (const c of chaves) {
+        try {
+          const raw = localStorage.getItem(c) || sessionStorage.getItem(c);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            combinado = { ...combinado, ...(parsed.user || parsed.usuario || parsed.empresa || parsed) };
+          }
+        } catch (_) {}
+      }
+      return combinado;
+    }
+
+    function obterUsuarioAtualId() {
+      const userObj = obterObjetoUsuarioStorage();
+      const candidatos = [
+        localStorage.getItem("id_usu"),
+        localStorage.getItem("empresaId"),
+        localStorage.getItem("id_empresa"),
+        localStorage.getItem("id_usuario"),
+        localStorage.getItem("id"),
+        userObj.id_usu,
+        userObj.id_empresa,
+        userObj.id_usuario,
+        userObj.id_emp,
+        userObj.id
+      ];
+
+      for (const val of candidatos) {
+        if (val !== null && val !== undefined && String(val).trim() !== "" && String(val) !== "null" && String(val) !== "undefined") {
+          return String(val).trim();
+        }
+      }
+      return "";
+    }
+
+    let idusuario = obterUsuarioAtualId();
+    const usuarioLogado = obterObjetoUsuarioStorage();
+    let gastoPorPerfilId = {}; // Mapa individualizado: { [id_usu]: valorGasto }
+
+    function obterNomeContaAtual() {
+      const obj = obterObjetoUsuarioStorage();
+      return obj.nome_emp || obj.nome_cooperativa || obj.razao_social || obj.nome || localStorage.getItem('nome_emp') || '';
+    }
+
+    function chaveUsuario(base) {
+      return idusuario ? `${base}_${idusuario}` : `${base}_anonimo`;
+    }
+
+    function formatarMoedaBR(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function higienizarStorageEntreContas() {
+      if (!idusuario) return;
+
+      const ownerAnterior = localStorage.getItem("metricas_owner_id");
+      const chavesLegadas = [
+        "cooperativasSelecionadasIds",
+        "solicitacoesEnviadas",
+        "acordosEmpresas",
+        "datasAgendadasEmpresas",
+        "acordosCooperativas",
+        "datasAgendadasCooperativas"
+      ];
+
+      if (ownerAnterior && ownerAnterior !== idusuario) {
+        chavesLegadas.forEach(k => localStorage.removeItem(k));
+      } else {
+        const coopLegado = JSON.parse(localStorage.getItem("cooperativasSelecionadasIds") || "[]");
+        if (Array.isArray(coopLegado) && coopLegado.length > 0) {
+          const atual = JSON.parse(localStorage.getItem(chaveUsuario("cooperativasSelecionadasIds")) || "[]");
+          const unificado = Array.from(new Set([...atual.map(String), ...coopLegado.map(String)]));
+          localStorage.setItem(chaveUsuario("cooperativasSelecionadasIds"), JSON.stringify(unificado));
+          localStorage.removeItem("cooperativasSelecionadasIds");
+        }
+
+        const solicLegado = JSON.parse(localStorage.getItem("solicitacoesEnviadas") || "[]");
+        if (Array.isArray(solicLegado) && solicLegado.length > 0) {
+          const apenasDoUsuario = solicLegado.filter(
+            item => !item.id_usu || String(item.id_usu) === idusuario
+          );
+          if (apenasDoUsuario.length > 0) {
+            localStorage.setItem(chaveUsuario("solicitacoesEnviadas"), JSON.stringify(apenasDoUsuario));
+          }
+          localStorage.removeItem("solicitacoesEnviadas");
+        }
+      }
+
+      localStorage.setItem("metricas_owner_id", idusuario);
+    }
+
+    higienizarStorageEntreContas();
+
+    let empresasGlobais = [];
+    let cooperativasGlobais = [];
+    let empresaSelecionadaIndex = null;
+    let tipoAlvoSelecionado = 'industria';
+    let dataAgendadaGlobal = "";
+
+    function extrairGastoDeObjeto(obj) {
+      if (!obj || typeof obj !== 'object') return 0;
+      const campos = [
+        obj.lucro_est,
+        obj.gasto,
+        obj.gasto_antigo,
+        obj.gastoAntigo,
+        obj.gasto_anterior,
+        obj.gastoAnterior,
+        obj.gasto_atual,
+        obj.gastoAtual,
+        obj.gasto_previo,
+        obj.gastoPrevio,
+        obj.gasto_mensal,
+        obj.gastoMensal,
+        obj.gasto_estimado,
+        obj.gastoEstimado,
+        obj.valor_gasto,
+        obj.valorGasto,
+        obj.valor_gasto_mensal,
+        obj.gasto_industria,
+        obj.gastoIndustria,
+        obj.gasto_residuo,
+        obj.gastoResiduo,
+        obj.gasto_real,
+        obj.gastoReal
+      ];
+      for (const c of campos) {
+        if (c !== undefined && c !== null && String(c).trim() !== '') {
+          const limpo = String(c)
+            .replace(/[^\d,.-]/g, '')
+            .replace(/\.(?=\d{3}(?:[^\d]|$))/g, '')
+            .replace(',', '.');
+          const num = Number(limpo);
+          if (!Number.isNaN(num) && num > 0) return num;
+        }
+      }
+      return 0;
+    }
+
+    // Busca o gasto salvo especificamente no perfil daquela indústria/fornecedor (empId)
+    function obterGastoAntigoUsuario(item = null) {
+      if (item && item.empId) {
+        const idAlvo = String(item.empId).trim();
+        if (gastoPorPerfilId[idAlvo] !== undefined && Number(gastoPorPerfilId[idAlvo]) > 0) {
+          return Number(gastoPorPerfilId[idAlvo]);
+        }
+      }
+
+      if (item && item.gastoAntigo !== undefined && item.gastoAntigo !== null && item.gastoAntigo !== "") {
+        const vItem = Number(item.gastoAntigo);
+        if (!Number.isNaN(vItem) && vItem > 0) return vItem;
+      }
+
+      return 0;
+    }
+
+    function calcularEconomiaComparada(gastoRealUsuario, valorReferencia) {
+      const real = Number(gastoRealUsuario) || 0;
+      const referencia = Number(valorReferencia) || 0;
+      const economia = real - referencia;
+
+      return {
+        gastoReal: real,
+        valorReferencia: referencia,
+        economia,
+        percentualEconomia: real > 0 ? ((economia / real) * 100).toFixed(1) : "0.0",
+      };
+    }
+
+    function montarCelulaComparacaoEconomia(gastoAntigo, novoGasto) {
+      const comp = calcularEconomiaComparada(gastoAntigo, novoGasto);
+
+      if (comp.gastoReal <= 0) {
+        return `
+          <div class="comparacao-gasto-box" style="color:#526e5c;">
+            <div>Novo gasto: <b>${formatarMoedaBR(comp.valorReferencia)}</b></div>
+            <div>Informe o gasto no perfil</div>
+          </div>
+        `;
+      }
+
+      if (comp.economia > 0) {
+        return `
+          <div class="comparacao-gasto-box">
+            <div style="color:#6b7280;">Gasto no perfil: ${formatarMoedaBR(comp.gastoReal)}</div>
+            <div style="color:#071f18;">Novo gasto: <b>${formatarMoedaBR(comp.valorReferencia)}</b></div>
+            <div style="color:#15803d; font-weight:700;">Economia: ${formatarMoedaBR(comp.economia)} (${comp.percentualEconomia}%)</div>
+          </div>
+        `;
+      }
+
+      if (comp.economia < 0) {
+        return `
+          <div class="comparacao-gasto-box">
+            <div style="color:#6b7280;">Gasto no perfil: ${formatarMoedaBR(comp.gastoReal)}</div>
+            <div style="color:#071f18;">Novo gasto: <b>${formatarMoedaBR(comp.valorReferencia)}</b></div>
+            <div style="color:#b45309; font-weight:700;">Acima em ${formatarMoedaBR(Math.abs(comp.economia))}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="comparacao-gasto-box" style="color:#526e5c;">
+          <div>Gasto no perfil: ${formatarMoedaBR(comp.gastoReal)}</div>
+          <div>Novo gasto: <b>${formatarMoedaBR(comp.valorReferencia)}</b></div>
+          <div>Sem economia (mesmo valor)</div>
+        </div>
+      `;
+    }
+
+    async function buscarGastoIndividualPerfil(idAlvo) {
+      const idStr = String(idAlvo || "").trim();
+      if (!idStr) return 0;
+
+      if (gastoPorPerfilId[idStr] !== undefined && Number(gastoPorPerfilId[idStr]) > 0) {
+        return Number(gastoPorPerfilId[idStr]);
+      }
+
+      try {
+        let resp = await fetch(`/api/perfil/${encodeURIComponent(idStr)}`);
+        if (!resp.ok) {
+          resp = await fetch(`/api/perfil?id_usu=${encodeURIComponent(idStr)}`);
+        }
+        if (resp.ok) {
+          const dados = await resp.json();
+          const perfilObj = Array.isArray(dados)
+            ? dados.find(p => String(p.id_usu || p.id_usuario || p.id) === idStr) || dados[0]
+            : (dados.usuario || dados.empresa || dados.perfil || dados);
+          const gasto = extrairGastoDeObjeto(perfilObj);
+          if (gasto > 0) {
+            gastoPorPerfilId[idStr] = gasto;
+            return gasto;
+          }
+        }
+      } catch (_) {}
+
+      return 0;
+    }
+
+    function obterChaveLinhaIndustria(emp, index = 0) {
+      const idBase = emp && emp.id !== undefined && emp.id !== null ? String(emp.id) : 'sem-id';
+      const empBase = emp && emp.empId ? String(emp.empId) : 'sem-emp';
+      const prodBase = emp && emp.produto ? String(emp.produto).trim().toLowerCase() : 'produto';
+      return `${idBase}__${empBase}__${prodBase}__${index}`;
+    }
+
+    function encontrarItemIndustriaPorChave(chaveOuId) {
+      const alvoStr = String(chaveOuId || '');
+      for (let i = 0; i < empresasGlobais.length; i++) {
+        const emp = empresasGlobais[i];
+        if (obterChaveLinhaIndustria(emp, i) === alvoStr) {
+          return { emp, chave: obterChaveLinhaIndustria(emp, i), index: i };
+        }
+      }
+      for (let i = 0; i < empresasGlobais.length; i++) {
+        const emp = empresasGlobais[i];
+        const ch = obterChaveLinhaIndustria(emp, i);
+        if (String(emp.id) === alvoStr || ch.startsWith(alvoStr + '__')) {
+          return { emp, chave: ch, index: i };
+        }
+      }
+      return null;
+    }
+
+    function obterScoreBasePorPosicao(index) {
+      const score = 100 - (index * 10);
+      return score > 10 ? score : 10;
+    }
+
+    function aplicarScoreFixoComBonus(listaOrdenada) {
+      if (!Array.isArray(listaOrdenada) || listaOrdenada.length === 0) return [];
+      return listaOrdenada.map((item, idx) => {
+        const baseFixa = obterScoreBasePorPosicao(idx);
+        const bonus = Number(item.pontosBonus) || 0;
+        return {
+          ...item,
+          scoreBaseFixo: baseFixa,
+          pontosBonus: bonus,
+          scoreFinal: Number((baseFixa + bonus).toFixed(1))
+        };
+      });
+    }
+
+    function exibirToastPontuacao(texto) {
+      const toast = document.getElementById('toast-pontuacao');
+      const spanTexto = document.getElementById('toast-pontuacao-texto');
+      if (toast && spanTexto) {
+        spanTexto.innerText = texto;
+        toast.style.display = 'flex';
+      }
+    }
+
+    function resolverDadosAlvo(idAlvo, tipoPreferencial = '') {
+      const alvoStr = String(idAlvo || '');
+      if (!alvoStr) return null;
+
+      if (tipoPreferencial === 'cooperativa') {
+        return cooperativasGlobais.find(c => String(c.id) === alvoStr || String(c.empId) === alvoStr) || null;
+      }
+
+      const encontradoInd = encontrarItemIndustriaPorChave(alvoStr);
+      if (encontradoInd) return encontradoInd.emp;
+
+      return (
+        empresasGlobais.find(e => String(e.id) === alvoStr || String(e.empId) === alvoStr) ||
+        cooperativasGlobais.find(c => String(c.id) === alvoStr || String(c.empId) === alvoStr) ||
+        null
+      );
+    }
+
+    function salvarParceriaParaFeed(registro) {
+      let listaFeed = JSON.parse(localStorage.getItem('parceriasFechadasQR') || '[]');
+      if (!Array.isArray(listaFeed)) listaFeed = [];
+
+      const idxExistente = registro.ts
+        ? listaFeed.findIndex(item => String(item.ts) === String(registro.ts))
+        : -1;
+
+      if (idxExistente >= 0) {
+        listaFeed[idxExistente] = { ...listaFeed[idxExistente], ...registro };
+      } else {
+        listaFeed.push(registro);
+      }
+
+      localStorage.setItem('parceriasFechadasQR', JSON.stringify(listaFeed));
+    }
+
+    function enriquecerParceriasComDadosCarregados() {
+      let listaFeed = JSON.parse(localStorage.getItem('parceriasFechadasQR') || '[]');
+      if (!Array.isArray(listaFeed) || listaFeed.length === 0) return;
+
+      let alterou = false;
+      listaFeed = listaFeed.map(item => {
+        if (item.nome && (item.empId || item.tipo === 'cooperativa')) return item;
+
+        const alvo = resolverDadosAlvo(item.id, item.tipo);
+        if (alvo) {
+          alterou = true;
+          return {
+            ...item,
+            empId: item.empId || String(alvo.empId || alvo.id || ''),
+            nome: item.nome || alvo.nome || '',
+            produto: item.produto || alvo.produto || '',
+            servico: item.servico || alvo.servicos || ''
+          };
+        }
+        return item;
+      });
+
+      if (alterou) {
+        localStorage.setItem('parceriasFechadasQR', JSON.stringify(listaFeed));
+      }
+    }
+
+    function processarConfirmacaoPontuacao(dadosConfirmacao) {
+      if (!dadosConfirmacao || !dadosConfirmacao.id) return false;
+
+      const idConfirmado = String(dadosConfirmacao.id);
+      const pontosAdd = Number(dadosConfirmacao.pontosAdd) || 10;
+      const alvoCarregado = resolverDadosAlvo(idConfirmado, dadosConfirmacao.tipo);
+
+      const tipo = (dadosConfirmacao.tipo || (alvoCarregado && alvoCarregado.servicos ? 'cooperativa' : 'industria')).toLowerCase();
+      const idRealAlvo = alvoCarregado && alvoCarregado.id !== undefined ? String(alvoCarregado.id) : idConfirmado;
+      const empIdFinal = dadosConfirmacao.empId
+        ? String(dadosConfirmacao.empId)
+        : (alvoCarregado && alvoCarregado.empId ? String(alvoCarregado.empId) : (tipo === 'cooperativa' ? idRealAlvo : ''));
+      const nomeAlvo = dadosConfirmacao.nome || (alvoCarregado ? alvoCarregado.nome : '') || '';
+      const meuNome = dadosConfirmacao.meuNome || obterNomeContaAtual() || 'Empresa Parceira';
+      const produtoAlvo = dadosConfirmacao.produto || (alvoCarregado ? alvoCarregado.produto : '') || '';
+      const servicoAlvo = dadosConfirmacao.servico || (alvoCarregado ? alvoCarregado.servicos : '') || '';
+      const userUrl = dadosConfirmacao.userId ? String(dadosConfirmacao.userId) : '';
+      const tsToken = dadosConfirmacao.ts ? String(dadosConfirmacao.ts) : `${Date.now()}_${idConfirmado}`;
+
+      const usuarioRef = idusuario || userUrl;
+      const keyProc = usuarioRef ? `confirmacoesProcessadas_${usuarioRef}` : 'confirmacoesProcessadas_anonimo';
+      const keyPontos = usuarioRef ? `pontosEmpresas_${usuarioRef}` : 'pontosEmpresas_anonimo';
+
+      let processadas = JSON.parse(localStorage.getItem(keyProc) || '[]');
+      if (!Array.isArray(processadas)) processadas = [];
+
+      let totalAcumulado = 0;
+
+      if (!processadas.includes(tsToken)) {
+        let pontosSalvos = JSON.parse(localStorage.getItem(keyPontos) || '{}');
+        pontosSalvos[idConfirmado] = (Number(pontosSalvos[idConfirmado]) || 0) + pontosAdd;
+        if (idRealAlvo && idRealAlvo !== idConfirmado) {
+          pontosSalvos[idRealAlvo] = (Number(pontosSalvos[idRealAlvo]) || 0) + pontosAdd;
+        }
+        if (empIdFinal && empIdFinal !== idConfirmado && empIdFinal !== idRealAlvo) {
+          pontosSalvos[empIdFinal] = (Number(pontosSalvos[empIdFinal]) || 0) + pontosAdd;
+        }
+        localStorage.setItem(keyPontos, JSON.stringify(pontosSalvos));
+        totalAcumulado = pontosSalvos[idConfirmado];
+
+        if (idusuario && userUrl && idusuario !== userUrl) {
+          const keyPontosAtual = chaveUsuario('pontosEmpresas');
+          let pontosAtual = JSON.parse(localStorage.getItem(keyPontosAtual) || '{}');
+          pontosAtual[idConfirmado] = (Number(pontosAtual[idConfirmado]) || 0) + pontosAdd;
+          if (idRealAlvo && idRealAlvo !== idConfirmado) {
+            pontosAtual[idRealAlvo] = (Number(pontosAtual[idRealAlvo]) || 0) + pontosAdd;
+          }
+          if (empIdFinal && empIdFinal !== idConfirmado && empIdFinal !== idRealAlvo) {
+            pontosAtual[empIdFinal] = (Number(pontosAtual[empIdFinal]) || 0) + pontosAdd;
+          }
+          localStorage.setItem(keyPontosAtual, JSON.stringify(pontosAtual));
+          totalAcumulado = pontosAtual[idConfirmado];
+        }
+
+        processadas.push(tsToken);
+        localStorage.setItem(keyProc, JSON.stringify(processadas));
+      } else {
+        const pontosSalvos = JSON.parse(localStorage.getItem(keyPontos) || '{}');
+        totalAcumulado = Number(pontosSalvos[idConfirmado]) || pontosAdd;
+      }
+
+      salvarParceriaParaFeed({
+        ts: tsToken,
+        id: idRealAlvo,
+        empId: empIdFinal,
+        nome: nomeAlvo,
+        solicitanteId: usuarioRef,
+        solicitanteNome: meuNome,
+        produto: produtoAlvo,
+        servico: servicoAlvo,
+        tipo: tipo,
+        dataAgendada: dadosConfirmacao.date || obterDataHojeLocal(),
+        dataConfirmacao: new Date().toISOString()
+      });
+
+      const alvoDescricao = produtoAlvo
+        ? `${produtoAlvo} (${nomeAlvo || 'Fornecedor'})`
+        : (nomeAlvo || 'Parceiro');
+
+      exibirToastPontuacao(`🎉 +${pontosAdd} pontos somados ao score de ${alvoDescricao}! (Bônus acumulado: +${totalAcumulado} pts)`);
+      return true;
+    }
+
+    function verificarParametrosConfirmacaoURL() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const confirmadoId = urlParams.get('confirmado_id') || urlParams.get('confirmed_id');
+      if (!confirmadoId) return null;
+
+      const tipo = (urlParams.get('type') || 'industria').toLowerCase();
+      const dados = {
+        id: confirmadoId,
+        empId: urlParams.get('empId') || '',
+        nome: urlParams.get('nome') || '',
+        meuNome: urlParams.get('meuNome') || '',
+        produto: urlParams.get('produto') || '',
+        servico: urlParams.get('servico') || '',
+        tipo: tipo,
+        userId: urlParams.get('user') || '',
+        date: urlParams.get('date') || '',
+        pontosAdd: Number(urlParams.get('pontos_add') || 10),
+        ts: urlParams.get('ts') || `${Date.now()}_${confirmadoId}`
+      };
+
+      processarConfirmacaoPontuacao(dados);
+
+      if (window.history && window.history.replaceState) {
+        ['confirmado_id', 'confirmed_id', 'pontos_add', 'empId', 'nome', 'meuNome', 'produto', 'servico', 'type', 'user', 'date', 'ts'].forEach(p => urlParams.delete(p));
+        const novaQuery = urlParams.toString();
+        const novaUrl = window.location.pathname + (novaQuery ? `?${novaQuery}` : '');
+        window.history.replaceState({}, document.title, novaUrl);
+      }
+
+      return tipo;
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.evento === 'ENTREGA_CONFIRMADA') {
+        processarConfirmacaoPontuacao(event.data);
+        atualizarRankingCustomizado();
+        atualizarRankingCooperativas();
+        trocarAba(event.data.tipo === 'cooperativa' ? 'cooperativa' : 'industria');
+      }
+    });
+
+    try {
+      const canalSync = new BroadcastChannel('circularis_sync');
+      canalSync.onmessage = (event) => {
+        if (event.data && event.data.evento === 'ENTREGA_CONFIRMADA') {
+          processarConfirmacaoPontuacao(event.data);
+          atualizarRankingCustomizado();
+          atualizarRankingCooperativas();
+          trocarAba(event.data.tipo === 'cooperativa' ? 'cooperativa' : 'industria');
+        }
+      };
+    } catch (_) {}
+
+    function sairDaConta(event) {
+      if (event) event.preventDefault();
+      localStorage.removeItem("id_usu");
+      localStorage.removeItem("usuarioCirculaRis");
+      localStorage.removeItem("metricas_owner_id");
+      localStorage.removeItem("cooperativasSelecionadasIds");
+      localStorage.removeItem("solicitacoesEnviadas");
+      window.location.href = "login.html";
+    }
+
+    function redirecionarPerfil(event) {
+      if (event) event.preventDefault();
+      const tipo = String(usuarioLogado?.tipo_usuario || usuarioLogado?.tipo || localStorage.getItem("tipo_usuario") || "").toLowerCase();
+      window.location.href = tipo.includes("coop") ? "perfil-cooperativa.html" : "perfil.html";
+    }
+
+    function atualizarBadgeContaAtiva(listaEmpresasFallback = []) {
+      if (!idusuario) return;
+      if (usuarioLogado && String(usuarioLogado.id_usu || usuarioLogado.id || idusuario) === idusuario) {
+        const nomeConta = usuarioLogado.nome_emp || usuarioLogado.nome_cooperativa;
+        if (nomeConta) {
+          const badge = document.getElementById('badge-conta-ativa');
+          if (badge) badge.innerText = `CONTA ATIVA • ${nomeConta.toUpperCase()}`;
+        }
+      }
+      if (Array.isArray(listaEmpresasFallback)) {
+        const meuPerfil = listaEmpresasFallback.find(e => String(e.id_usu || e.id_usuario || e.id) === idusuario);
+        if (meuPerfil) {
+          const nomeConta = meuPerfil.nome_emp || meuPerfil.nome_cooperativa;
+          if (nomeConta) {
+            const badge = document.getElementById('badge-conta-ativa');
+            if (badge) badge.innerText = `CONTA ATIVA • ${nomeConta.toUpperCase()}`;
+          }
+        }
+      }
+    }
+
+    function trocarAba(aba) {
+      const btnInd = document.getElementById('btn-tab-industria');
+      const btnCoop = document.getElementById('btn-tab-cooperativa');
+      const secInd = document.getElementById('sec-industria');
+      const secCoop = document.getElementById('container-cooperativas-calculo');
+      const panelSlidersInd = document.getElementById('panel-sliders-industria');
+      const panelSlidersCoop = document.getElementById('panel-sliders-cooperativa');
+
+      if (aba === 'cooperativa') {
+        if (btnCoop) btnCoop.classList.add('active');
+        if (btnInd) btnInd.classList.remove('active');
+        if (secInd) secInd.style.display = 'none';
+        if (secCoop) secCoop.style.display = 'block';
+        if (panelSlidersInd) panelSlidersInd.style.display = 'none';
+        if (panelSlidersCoop) panelSlidersCoop.style.display = 'block';
+      } else {
+        if (btnInd) btnInd.classList.add('active');
+        if (btnCoop) btnCoop.classList.remove('active');
+        if (secInd) secInd.style.display = 'block';
+        if (secCoop) secCoop.style.display = 'none';
+        if (panelSlidersInd) panelSlidersInd.style.display = 'block';
+        if (panelSlidersCoop) panelSlidersCoop.style.display = 'none';
+      }
+    }
+
+    function removerEmpresaIndustriaDaTabela(chaveLinha) {
+      if (!idusuario) return;
+
+      const encontrado = encontrarItemIndustriaPorChave(chaveLinha);
+      const chaveAlvo = encontrado ? encontrado.chave : String(chaveLinha);
+      const itemAlvo = encontrado ? encontrado.emp : null;
+
+      empresasGlobais = empresasGlobais.filter((emp, idx) => {
+        const ch = obterChaveLinhaIndustria(emp, idx);
+        return ch !== chaveAlvo;
+      });
+
+      const keyExcluidas = chaveUsuario('empresasExcluidasMetricas');
+      let excluidas = JSON.parse(localStorage.getItem(keyExcluidas) || '[]');
+      if (!Array.isArray(excluidas)) excluidas = [];
+      if (!excluidas.includes(chaveAlvo)) excluidas.push(chaveAlvo);
+      localStorage.setItem(keyExcluidas, JSON.stringify(excluidas));
+
+      const keySolic = chaveUsuario('solicitacoesEnviadas');
+      let solicLocais = JSON.parse(localStorage.getItem(keySolic) || '[]');
+      if (Array.isArray(solicLocais) && solicLocais.length > 0) {
+        solicLocais = solicLocais.filter((s, idx) => {
+          const idS = String(s.id_solicitacao || s.id || idx);
+          const prodS = String(s.titulo || s.produto || s.categoria || '').trim().toLowerCase();
+          if (!itemAlvo) return true;
+          const mesmoId = idS === String(itemAlvo.id);
+          const mesmoProd = prodS === String(itemAlvo.produto || '').trim().toLowerCase();
+          return !(mesmoId && mesmoProd);
+        });
+        localStorage.setItem(keySolic, JSON.stringify(solicLocais));
+      }
+
+      atualizarRankingCustomizado();
+    }
+
+    function obterIdsCooperativasSelecionadas() {
+      if (!idusuario) return [];
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const coopIdUrl = urlParams.get('coop_id');
+      const storageKey = chaveUsuario('cooperativasSelecionadasIds');
+
+      const legadoFeed = JSON.parse(localStorage.getItem('cooperativasSelecionadasIds') || '[]');
+      if (Array.isArray(legadoFeed) && legadoFeed.length > 0) {
+        localStorage.removeItem('cooperativasSelecionadasIds');
+      }
+
+      let selectedIds = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (!Array.isArray(selectedIds)) selectedIds = [];
+
+      if (Array.isArray(legadoFeed)) {
+        legadoFeed.forEach(id => {
+          if (id && !selectedIds.includes(String(id))) {
+            selectedIds.push(String(id));
+          }
+        });
+      }
+
+      if (coopIdUrl && !selectedIds.includes(String(coopIdUrl))) {
+        selectedIds.push(String(coopIdUrl));
+      }
+
+      if (coopIdUrl && window.history && window.history.replaceState) {
+        urlParams.delete('coop_id');
+        const novaQuery = urlParams.toString();
+        const novaUrl = window.location.pathname + (novaQuery ? `?${novaQuery}` : '');
+        window.history.replaceState({}, document.title, novaUrl);
+      }
+
+      selectedIds = selectedIds.filter(id => String(id) !== idusuario);
+
+      localStorage.setItem(storageKey, JSON.stringify(selectedIds));
+      return selectedIds;
+    }
+
+    function removerCooperativaDaComparacao(coopId) {
+      if (!idusuario) return;
+      const storageKey = chaveUsuario('cooperativasSelecionadasIds');
+      let selectedIds = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      selectedIds = selectedIds.filter(id => String(id) !== String(coopId));
+      localStorage.setItem(storageKey, JSON.stringify(selectedIds));
+      carregarDadosDoBanco();
+    }
+
+    function obterPontosSalvosConsolidados() {
+      const porConta = JSON.parse(localStorage.getItem(chaveUsuario('pontosEmpresas'))) || {};
+      const anonimo = JSON.parse(localStorage.getItem('pontosEmpresas_anonimo')) || {};
+      return { ...anonimo, ...porConta };
+    }
+
+    function atualizarRankingCustomizado() {
+      const pPreco = parseFloat(document.getElementById('weight-preco')?.value || 50);
+      const pDist = parseFloat(document.getElementById('weight-distancia')?.value || 30);
+      const pAval = parseFloat(document.getElementById('weight-avaliacao')?.value || 20);
+
+      if (document.getElementById('val-preco')) document.getElementById('val-preco').innerText = pPreco + '%';
+      if (document.getElementById('val-distancia')) document.getElementById('val-distancia').innerText = pDist + '%';
+      if (document.getElementById('val-avaliacao')) document.getElementById('val-avaliacao').innerText = pAval + '%';
+
+      const pontosSalvos = obterPontosSalvosConsolidados();
+
+      const empresasAtualizadas = empresasGlobais.map((emp, idx) => {
+        const chaveLinha = obterChaveLinhaIndustria(emp, idx);
+        const ptsChave = pontosSalvos[chaveLinha];
+        const ptsId = pontosSalvos[String(emp.id)];
+        const ptsEmp = emp.empId ? pontosSalvos[String(emp.empId)] : undefined;
+
+        const pts = ptsChave !== undefined
+          ? Number(ptsChave)
+          : (ptsId !== undefined
+            ? Number(ptsId)
+            : (ptsEmp !== undefined ? Number(ptsEmp) : (Number(emp.pontosBonus) || 0)));
+
+        const gastoIndividual = emp.empId && gastoPorPerfilId[String(emp.empId)]
+          ? Number(gastoPorPerfilId[String(emp.empId)])
+          : emp.gastoAntigo;
+
+        return {
+          ...emp,
+          _chaveLinha: chaveLinha,
+          gastoAntigo: gastoIndividual,
+          pontosBonus: pts
+        };
+      });
+
+      const porProduto = {};
+      empresasAtualizadas.forEach(emp => {
+        const chave = emp.produto || "Resíduo Geral";
+        if (!porProduto[chave]) porProduto[chave] = [];
+        porProduto[chave].push(emp);
+      });
+
+      let resultadoFinal = [];
+      Object.values(porProduto).forEach(grupo => {
+        resultadoFinal = resultadoFinal.concat(aplicarScoreFixoComBonus(grupo));
+      });
+
+      renderizarTabelasPorProduto(resultadoFinal);
+    }
+
+    function atualizarRankingCooperativas() {
+      const pPreco = parseFloat(document.getElementById('coop-weight-preco')?.value ?? 60);
+      const pDist = parseFloat(document.getElementById('coop-weight-distancia')?.value ?? 40);
+
+      if (document.getElementById('coop-val-preco')) document.getElementById('coop-val-preco').innerText = pPreco + '%';
+      if (document.getElementById('coop-val-distancia')) document.getElementById('coop-val-distancia').innerText = pDist + '%';
+
+      const pontosSalvos = obterPontosSalvosConsolidados();
+
+      const coopsAtualizadas = cooperativasGlobais.map(coop => {
+        const pts = pontosSalvos[String(coop.id)] !== undefined
+          ? Number(pontosSalvos[String(coop.id)])
+          : (Number(coop.pontosBonus) || 0);
+
+        return {
+          ...coop,
+          pontosBonus: pts
+        };
+      });
+
+      const calculadas = aplicarScoreFixoComBonus(coopsAtualizadas);
+      renderizarSecaoCooperativas(calculadas);
+    }
+
+    async function carregarDadosDoBanco() {
+      const urlParamsAntes = new URLSearchParams(window.location.search);
+      const veioDoFeedCoop = Boolean(urlParamsAntes.get('coop_id'));
+
+      idusuario = obterUsuarioAtualId();
+      const tipoConfirmadoUrl = verificarParametrosConfirmacaoURL();
+
+      if (!idusuario) {
+        empresasGlobais = [];
+        cooperativasGlobais = [];
+        atualizarRankingCustomizado();
+        atualizarRankingCooperativas();
+        return;
+      }
+
+      let itensSolicitados = [];
+      let buscouApiCarrinhoComSucesso = false;
+
+      try {
+        const response = await fetch(`/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
+        if (response.ok) {
+          const dadosBanco = await response.json();
+          if (Array.isArray(dadosBanco)) {
+            itensSolicitados = dadosBanco.filter(item => {
+              const donoItem = item.id_usu || item.id_usuario || item.id_comprador;
+              return !donoItem || String(donoItem) === idusuario;
+            });
+            buscouApiCarrinhoComSucesso = true;
+          }
+        }
+      } catch (err) {
+        console.error("Erro ao buscar solicitações do carrinho:", err);
+      }
+
+      const solicitacoesLocaisConta = JSON.parse(localStorage.getItem(chaveUsuario("solicitacoesEnviadas"))) || [];
+      if (!buscouApiCarrinhoComSucesso && solicitacoesLocaisConta.length > 0) {
+        solicitacoesLocaisConta.forEach(itemLocal => {
+          const donoLocal = itemLocal.id_usu || itemLocal.id_usuario;
+          if ((!donoLocal || String(donoLocal) === idusuario) &&
+              !itensSolicitados.some(i => String(i.id_solicitacao || i.id) === String(itemLocal.id))) {
+            itensSolicitados.push(itemLocal);
+          }
+        });
+      }
+
+      let todased = [];
+      try {
+        const resFeed = await fetch('/api/feed/empresas');
+        if (resFeed.ok) {
+          const lista = await resFeed.json();
+          if (Array.isArray(lista)) todased = lista;
+        }
+      } catch (e) {
+        console.warn("Aviso ao carregar /api/feed/empresas:", e);
+      }
+
+      // Monta o mapa individualizado de gasto por perfil (id_usu)
+      gastoPorPerfilId = {};
+      if (Array.isArray(todased)) {
+        todased.forEach((registro) => {
+          const idReg = String(registro.id_usu || registro.id_usuario || registro.id || "").trim();
+          const gastoReg = extrairGastoDeObjeto(registro);
+          if (idReg && gastoReg > 0) {
+            gastoPorPerfilId[idReg] = gastoReg;
+          }
+        });
+      }
+
+      atualizarBadgeContaAtiva(todased);
+
+      const paletaCores = ['#0d231a', '#1b4d3e', '#2e7d32', '#52a368', '#a3d9b1', '#0288d1'];
+      const excluidasSalvas = JSON.parse(localStorage.getItem(chaveUsuario('empresasExcluidasMetricas')) || '[]');
+
+      empresasGlobais = itensSolicitados
+        .map((item, idx) => {
+          const qtdTotal = parseFloat(item.quant_solicitacao || item.peso_solicitacao || item.quantidade || 1);
+          const totalOrcamento = parseFloat(item.orcamento || 0);
+          const precoUnitario = item.precoUnitario || (qtdTotal > 0 ? (totalOrcamento / qtdTotal) : totalOrcamento);
+          const unidadeMedida = item.peso_solicitacao || item.unidade === 'Kg' ? 'kg' : 'unid';
+          const nomeFornecedor = item.empresa || "EMPRESA PARCEIRA";
+
+          let empIdResolvido = String(
+            item.id_empresa || item.id_fornecedor || item.id_emp || item.id_usu_dono || ""
+          ).trim();
+
+          if (!empIdResolvido && Array.isArray(todased)) {
+            const empEncontrada = todased.find(e =>
+              String(e.nome_emp || e.razao_social || "").trim().toLowerCase() === nomeFornecedor.trim().toLowerCase()
+            );
+            if (empEncontrada) {
+              empIdResolvido = String(empEncontrada.id_usu || empEncontrada.id_usuario || empEncontrada.id || "").trim();
+            }
+          }
+
+          const gastoItem = extrairGastoDeObjeto(item);
+          const gastoDoPerfil = empIdResolvido && gastoPorPerfilId[empIdResolvido]
+            ? Number(gastoPorPerfilId[empIdResolvido])
+            : 0;
+          const gastoFinalLinha = gastoDoPerfil > 0
+            ? gastoDoPerfil
+            : (gastoItem > 0 ? gastoItem : null);
+
+          return {
+            id: item.id_solicitacao || item.id || idx,
+            empId: empIdResolvido,
+            nome: nomeFornecedor,
+            produto: item.titulo || item.produto || item.categoria || "Resíduo Industrial",
+            categoria: (item.categoria || "Geral").toUpperCase(),
+            quantidade: qtdTotal,
+            unidade: unidadeMedida,
+            precoUnitario: precoUnitario,
+            orcamentoTotal: precoUnitario * qtdTotal,
+            gastoAntigo: gastoFinalLinha,
+            distanciaKm: parseFloat(item.distancia || (Math.random() * 8 + 1).toFixed(1)),
+            avaliacao: parseFloat(item.avaliacao || (Math.random() * 1 + 4).toFixed(1)),
+            pontosBonus: 0,
+            cor: paletaCores[idx % paletaCores.length]
+          };
+        })
+        .filter((emp, idx) => !excluidasSalvas.includes(obterChaveLinhaIndustria(emp, idx)));
+
+      // Complementa buscando individualmente o perfil de cada empId que ainda não tenha gasto no mapa
+      const idsPendentes = Array.from(
+        new Set(
+          empresasGlobais
+            .map(e => e.empId)
+            .filter(id => id && (!gastoPorPerfilId[id] || Number(gastoPorPerfilId[id]) <= 0))
+        )
+      );
+
+      if (idsPendentes.length > 0) {
+        await Promise.all(idsPendentes.map(idAlvo => buscarGastoIndividualPerfil(idAlvo)));
+        empresasGlobais = empresasGlobais.map(emp => {
+          if (emp.empId && gastoPorPerfilId[emp.empId] && Number(gastoPorPerfilId[emp.empId]) > 0) {
+            return { ...emp, gastoAntigo: Number(gastoPorPerfilId[emp.empId]) };
+          }
+          return emp;
+        });
+      }
+
+      const selectedIds = obterIdsCooperativasSelecionadas();
+
+      if (selectedIds.length > 0 && Array.isArray(todased)) {
+        const mapaCoops = new Map();
+
+        todased.forEach(e => {
+          const t = String(e.tipo_usuario || e.tipo || '').toLowerCase();
+          const empId = String(e.id_usu || e.id_usuario || e.id || '');
+          const ehCoop = t.includes('coop') || t === 'cooperativa' || Boolean(e.nome_cooperativa);
+
+          if (ehCoop && empId && selectedIds.includes(empId) && !mapaCoops.has(empId)) {
+            mapaCoops.set(empId, e);
+          }
+        });
+
+        const paletaCoresCoop = ['#0d231a', '#1b4d3e', '#2e7d32', '#52a368', '#0288d1', '#0f766e'];
+
+        cooperativasGlobais = Array.from(mapaCoops.values()).map((c, idx) => {
+          const taxaFixa = parseFloat(c.taxa_fixa || 0);
+          const taxaServico = parseFloat(c.taxa_servico || 0);
+          const tipoCobOriginal = String(c.tipo_taxa_servico || '').trim();
+          const tipoCob = tipoCobOriginal.toLowerCase();
+          const distEst = parseFloat(c.distanciaKm || (Math.random() * 15 + 3).toFixed(1));
+          const pesoEst = 500;
+          const qtdModeloProduto = 50;
+
+          let custoVariavel = 0;
+          let tipoCobTexto = 'Taxa por Serviço';
+
+          if (tipoCob.includes('produto') || tipoCob.includes('volume')) {
+            custoVariavel = taxaServico * qtdModeloProduto;
+            tipoCobTexto = `Por Produto/Volume (R$ ${taxaServico.toFixed(2)} × 50 un. modelo)`;
+          } else if (tipoCob.includes('distancia') || tipoCob.includes('km')) {
+            custoVariavel = taxaServico * distEst;
+            tipoCobTexto = `Por Distância (R$ ${taxaServico.toFixed(2)}/km)`;
+          } else if (tipoCob.includes('peso') || tipoCob.includes('kg')) {
+            custoVariavel = taxaServico * pesoEst;
+            tipoCobTexto = `Por Peso (R$ ${taxaServico.toFixed(2)}/kg)`;
+          } else {
+            custoVariavel = taxaServico;
+            tipoCobTexto = tipoCobOriginal
+              ? `${tipoCobOriginal} (R$ ${taxaServico.toFixed(2)})`
+              : (taxaServico > 0 ? `Taxa por Serviço (R$ ${taxaServico.toFixed(2)})` : 'Taxa Fixa');
+          }
+
+          const coopIdReal = c.id_usu || c.id_usuario || c.id;
+
+          return {
+            id: coopIdReal,
+            empId: String(coopIdReal),
+            nome: c.nome_cooperativa || c.nome_emp || 'Cooperativa',
+            localizacao: c.localizacao || 'Não informada',
+            taxaFixa: taxaFixa,
+            taxaServico: taxaServico,
+            tipoCobranca: tipoCobTexto,
+            distanciaKm: distEst,
+            custoTotalCalculado: taxaFixa + custoVariavel,
+            servicos: c.servicos || 'Coleta e Triagem',
+            pontosBonus: 0,
+            cor: paletaCoresCoop[idx % paletaCoresCoop.length]
+          };
+        });
+      } else {
+        cooperativasGlobais = [];
+      }
+
+      enriquecerParceriasComDadosCarregados();
+      atualizarRankingCustomizado();
+      atualizarRankingCooperativas();
+
+      if (tipoConfirmadoUrl === 'cooperativa') {
+        trocarAba('cooperativa');
+      } else if (tipoConfirmadoUrl === 'industria') {
+        trocarAba('industria');
+      } else if (veioDoFeedCoop || (empresasGlobais.length === 0 && selectedIds.length > 0)) {
+        trocarAba('cooperativa');
+      } else {
+        trocarAba('industria');
+      }
+    }
+
+    function renderizarSecaoCooperativas(listaOrdenada = cooperativasGlobais) {
+      const containerCoop = document.getElementById('container-cooperativas-calculo');
+      if (!containerCoop) return;
+
+      if (!idusuario) {
+        containerCoop.innerHTML = `
+          <h3>🚛 Comparador Tarifário de Coleta (Cooperativas)</h3>
+          <div style="padding: 24px; text-align: center; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 15px;">
+            <p style="font-size: 1rem; font-weight: 700; color: #334155;">Faça login na sua conta para visualizar suas cooperativas selecionadas.</p>
+            <a href="login.html" style="display: inline-block; margin-top: 14px; padding: 10px 20px; background: #2e7d32; color: #fff; border-radius: 8px; font-weight: 700; font-size: 0.88rem; text-decoration: none;">
+              Ir para Login
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      if (!listaOrdenada || listaOrdenada.length === 0) {
+        containerCoop.innerHTML = `
+          <h3>🚛 Comparador Tarifário de Coleta (Cooperativas)</h3>
+          <div style="padding: 24px; text-align: center; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 15px;">
+            <p style="font-size: 1rem; font-weight: 700; color: #334155;">Nenhuma cooperativa foi selecionada nesta conta para comparação.</p>
+            <p style="font-size: 0.88rem; color: #64748b; margin-top: 6px;">Vá ao <strong>Feed</strong> e clique em <em>"Simular & Comparar nas Métricas"</em> nas cooperativas que deseja comparar.</p>
+            <a href="feed.html" style="display: inline-block; margin-top: 14px; padding: 10px 20px; background: #2e7d32; color: #fff; border-radius: 8px; font-weight: 700; font-size: 0.88rem; text-decoration: none;">
+              <i class="fa-solid fa-arrow-left"></i> Ir para o Feed de Anúncios
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      const melhorOpcao = listaOrdenada[0];
+      const totalComparadas = listaOrdenada.length;
+      const acordosCoop = JSON.parse(localStorage.getItem(chaveUsuario('acordosCooperativas'))) || {};
+      const datasCoop = JSON.parse(localStorage.getItem(chaveUsuario('datasAgendadasCooperativas'))) || {};
+
+      containerCoop.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <h3 style="margin:0;">🚛 Comparativo Tarifário (${totalComparadas} Cooperativa${totalComparadas > 1 ? 's' : ''} Selecionada${totalComparadas > 1 ? 's' : ''})</h3>
+        </div>
+
+        <div class="winner-banner">
+          <div style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase; letter-spacing: 0.5px;">
+            MELHOR OPÇÃO ENTRE AS SELECIONADAS (#1 • ${melhorOpcao.scoreFinal ?? 100} PTS)
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+            <div>
+              <h4 style="font-size: 1.3rem; font-weight: 800; color: #064e3b; margin: 0;">${melhorOpcao.nome}</h4>
+              <span style="font-size: 0.85rem; color: #475569;"><i class="fa-solid fa-location-dot"></i> ${melhorOpcao.localizacao} (${melhorOpcao.distanciaKm} km)</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-size: 0.75rem; font-weight:700; color: #64748b; display:block;">ESTIMATIVA TOTAL DE COLETA</span>
+              <strong style="font-size: 1.4rem; color: #15803d;">
+                ${formatarMoedaBR(melhorOpcao.custoTotalCalculado)}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 320px; overflow-x: auto;">
+            <table class="metrics-table" style="width: 100%;">
+              <thead>
+                <tr>
+                  <th>Pos.</th>
+                  <th>Cooperativa</th>
+                  <th>Taxa Fixa</th>
+                  <th>Tipo de Cobrança</th>
+                  <th>Distância Estimada</th>
+                  <th>Custo Total Estimado</th>
+                  <th>Score</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${listaOrdenada.map((c, idx) => {
+                  let botaoCoopHTML = `<button class="btn-partner" onclick="abrirModalParceria('${c.id}', 'cooperativa')">🤝 Solicitar Atendimento</button>`;
+                  if (acordosCoop[c.id]) {
+                    if (datasCoop[c.id]) {
+                      botaoCoopHTML = `<button class="btn-qrcode" onclick="abrirQRCodeExistente('${c.id}', 'cooperativa')">📱 Ver QR Code</button>`;
+                    } else {
+                      botaoCoopHTML = `<button class="btn-agendar" onclick="abrirAgendamentoParaEmpresa('${c.id}', 'cooperativa')">📅 Agendar Coleta</button>`;
+                    }
+                  }
+
+                  const bonusTag = c.pontosBonus > 0
+                    ? `<div style="font-size:0.68rem; color:#15803d; font-weight:800; margin-top:2px;">+${c.pontosBonus} bônus</div>`
+                    : '';
+
+                  return `
+                    <tr style="${idx === 0 ? 'background-color: #f0fdf4;' : ''}">
+                      <td><strong>#${idx + 1}</strong></td>
+                      <td><strong>${c.nome}</strong></td>
+                      <td>${formatarMoedaBR(c.taxaFixa)}</td>
+                      <td>${c.tipoCobranca}</td>
+                      <td>${c.distanciaKm} km</td>
+                      <td><strong style="color:#15803d;">${formatarMoedaBR(c.custoTotalCalculado)}</strong></td>
+                      <td>
+                        <span style="background: #e8f5e9; color: #1b4d3e; padding: 4px 8px; border-radius: 4px; font-weight: bold; display:inline-block;">${c.scoreFinal ?? 100} pts</span>
+                        ${bonusTag}
+                      </td>
+                      <td>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                          ${botaoCoopHTML}
+                          <button onclick="removerCooperativaDaComparacao('${c.id}')" class="btn-excluir-linha" title="Remover da comparação">
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="width: 260px; text-align: center; background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <h5 style="font-size: 0.85rem; color: #0b5134; margin-bottom: 10px; font-weight: 700;">
+              📊 Score — Cooperativas
+            </h5>
+            <div style="width: 190px; height: 190px; margin: 0 auto; position: relative;">
+              <canvas id="chart-cooperativas"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        renderizarGraficoCooperativas(listaOrdenada);
+      }, 50);
+    }
+
+    function renderizarGraficoCooperativas(listaOrdenada = cooperativasGlobais) {
+      const canvas = document.getElementById('chart-cooperativas');
+      if (!canvas || typeof Chart === 'undefined' || !listaOrdenada.length) return;
+
+      if (window.graficoCooperativas) {
+        window.graficoCooperativas.destroy();
+      }
+
+      const labels = listaOrdenada.map(c => c.nome);
+      const scores = listaOrdenada.map(c => Number(c.scoreFinal) || 100);
+      const cores = listaOrdenada.map(c => c.cor || '#2e7d32');
+
+      const ctx = canvas.getContext('2d');
+      window.graficoCooperativas = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: scores,
+            backgroundColor: cores
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 9 } } },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const coop = listaOrdenada[context.dataIndex];
+                  const custoFmt = coop ? formatarMoedaBR(coop.custoTotalCalculado) : '';
+                  return ` ${context.label}: ${context.raw} pts (${custoFmt})`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderizarTabelasPorProduto(dados) {
+      const containerTabelas = document.getElementById('container-tabelas-industria');
+      if (!containerTabelas) return;
+
+      containerTabelas.innerHTML = '';
+
+      if (!idusuario) {
+        containerTabelas.innerHTML = '<p style="color:#666; padding:15px 0;">Faça login na sua conta para visualizar os itens do seu carrinho.</p>';
+        return;
+      }
+
+      if (!dados || dados.length === 0) {
+        containerTabelas.innerHTML = '<p style="color:#666; padding:15px 0;">Nenhum produto/solicitação encontrado no carrinho desta conta.</p>';
+        return;
+      }
+
+      const acordosFechados = JSON.parse(localStorage.getItem(chaveUsuario('acordosEmpresas'))) || {};
+      const datasSalvas = JSON.parse(localStorage.getItem(chaveUsuario('datasAgendadasEmpresas'))) || {};
+
+      const agrupadoPorProduto = dados.reduce((acc, item) => {
+        const chave = item.produto || "Resíduo Geral";
+        if (!acc[chave]) acc[chave] = [];
+        acc[chave].push(item);
+        return acc;
+      }, {});
+
+      Object.keys(agrupadoPorProduto).forEach((nomeProduto, pIndex) => {
+        const empresasDoProduto = agrupadoPorProduto[nomeProduto];
+        const ganhador = empresasDoProduto[0];
+        const qtdReferencia = ganhador.quantidade || 1;
+        const unReferencia = ganhador.unidade || 'kg';
+        const canvasId = `chart-produto-${pIndex}`;
+        const orcGanhadorFmt = formatarMoedaBR(ganhador.orcamentoTotal);
+        const gastoAntigoBanner = obterGastoAntigoUsuario(ganhador);
+        const economiaBanner = calcularEconomiaComparada(gastoAntigoBanner, ganhador.orcamentoTotal);
+
+        const divProduto = document.createElement('div');
+        divProduto.style.cssText = "margin-bottom: 30px; background: #ffffff; padding: 22px; border-radius: 14px; border: 1px solid #c9dfce; box-shadow: 0 4px 14px rgba(0,0,0,0.06);";
+
+        divProduto.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom: 2px solid #e0e0e0; padding-bottom:10px; flex-wrap: wrap; gap: 10px;">
+            <h4 style="color: #0b5134; font-size: 1.15rem; margin:0; font-weight: 800;">
+              📦 Produto: <strong>${nomeProduto}</strong>
+            </h4>
+            <span style="font-size: 0.85rem; background: #e8f5e9; color: #1b4d3e; font-weight: bold; padding: 5px 12px; border-radius: 8px;">
+              Escala Base: ${Number(qtdReferencia).toLocaleString('pt-BR')} ${unReferencia}
+            </span>
+          </div>
+
+          <div class="winner-banner">
+            <div style="font-size: 0.75rem; font-weight: 800; color: #166534; text-transform: uppercase; letter-spacing: 0.5px;">
+              MELHOR OPÇÃO DO PRODUTO (#1 • ${ganhador.scoreFinal ?? 100} PTS)
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+              <div>
+                <h4 style="font-size: 1.3rem; font-weight: 800; color: #064e3b; margin: 0;">${ganhador.nome}</h4>
+                <span style="font-size: 0.85rem; color: #475569;"><i class="fa-solid fa-location-dot"></i> ${nomeProduto} (${ganhador.distanciaKm} km • ⭐ ${ganhador.avaliacao})</span>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 0.75rem; font-weight:700; color: #64748b; display:block;">ORÇAMENTO TOTAL ESTIMADO</span>
+                <strong style="font-size: 1.4rem; color: #15803d;">
+                  ${orcGanhadorFmt}
+                </strong>
+                ${
+                  gastoAntigoBanner > 0
+                    ? `<div style="font-size:0.78rem; font-weight:700; color:#0f4033; margin-top:2px;">
+                        Gasto no perfil: ${formatarMoedaBR(gastoAntigoBanner)} • Economia: ${formatarMoedaBR(economiaBanner.economia)}
+                      </div>`
+                    : ""
+                }
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 320px; overflow-x: auto;">
+              <table class="metrics-table" style="width: 100%;">
+                <thead>
+                  <tr>
+                    <th>Pos.</th>
+                    <th>Fornecedor</th>
+                    <th>Preço / ${unReferencia}</th>
+                    <th>Orçamento Total</th>
+                    <th>Comparação / Economia</th>
+                    <th>Distância</th>
+                    <th>Avaliação</th>
+                    <th>Score</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div style="width: 260px; text-align: center; background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0;">
+              <h5 style="font-size: 0.85rem; color: #0b5134; margin-bottom: 10px; font-weight: 700;">
+                📊 Score — ${nomeProduto}
+              </h5>
+              <div style="width: 190px; height: 190px; margin: 0 auto; position: relative;">
+                <canvas id="${canvasId}"></canvas>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const tbody = divProduto.querySelector('tbody');
+
+        empresasDoProduto.forEach((emp, index) => {
+          const chaveLinha = emp._chaveLinha || obterChaveLinhaIndustria(emp, index);
+          const tr = document.createElement('tr');
+          if (index === 0) tr.style.backgroundColor = '#f0fdf4';
+
+          let botaoHTML = `<button class="btn-partner" onclick="abrirModalParceria('${chaveLinha}', 'industria')">🤝 Propor Parceria</button>`;
+
+          if (acordosFechados[chaveLinha]) {
+            const dataEmpresa = datasSalvas[chaveLinha];
+            if (dataEmpresa) {
+              botaoHTML = `<button class="btn-qrcode" onclick="abrirQRCodeExistente('${chaveLinha}', 'industria')">📱 Ver QR Code</button>`;
+            } else {
+              botaoHTML = `<button class="btn-agendar" onclick="abrirAgendamentoParaEmpresa('${chaveLinha}', 'industria')">📅 Agendar Entrega</button>`;
+            }
+          }
+
+          const pUnit = Number(emp.precoUnitario) || 0;
+          const orcTot = Number(emp.orcamentoTotal) || 0;
+          const precoUnitFormatted = formatarMoedaBR(pUnit);
+          const orcamentoTotalFormatted = formatarMoedaBR(orcTot);
+          const gastoAntigoLinha = obterGastoAntigoUsuario(emp);
+          const bonusTag = emp.pontosBonus > 0
+            ? `<div style="font-size:0.68rem; color:#15803d; font-weight:800; margin-top:2px;">+${emp.pontosBonus} bônus</div>`
+            : '';
+
+          tr.innerHTML = `
+            <td><strong>#${index + 1}</strong></td>
+            <td><strong>${emp.nome}</strong></td>
+            <td><span style="color:#0b5134; font-weight:bold;">${precoUnitFormatted} / ${emp.unidade}</span></td>
+            <td><strong>${orcamentoTotalFormatted}</strong></td>
+            <td>${montarCelulaComparacaoEconomia(gastoAntigoLinha, orcTot)}</td>
+            <td>${emp.distanciaKm} km</td>
+            <td>⭐ ${emp.avaliacao}</td>
+            <td>
+              <span style="background: #e8f5e9; color: #1b4d3e; padding: 4px 8px; border-radius: 4px; font-weight: bold; display:inline-block;">${emp.scoreFinal} pts</span>
+              ${bonusTag}
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${botaoHTML}
+                <button onclick="removerEmpresaIndustriaDaTabela('${chaveLinha}')" class="btn-excluir-linha" title="Excluir empresa desta tabela">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        containerTabelas.appendChild(divProduto);
+
+        setTimeout(() => {
+          renderizarGraficoDoProduto(canvasId, empresasDoProduto);
+        }, 50);
+      });
+    }
+
+    function renderizarGraficoDoProduto(canvasId, empresasDoProduto) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+
+      const labels = empresasDoProduto.map(e => e.nome);
+      const scores = empresasDoProduto.map(e => Number(e.scoreFinal) || 100);
+      const cores = empresasDoProduto.map(e => e.cor || '#2e7d32');
+
+      if (typeof graficosPorProduto !== 'undefined' && graficosPorProduto[canvasId]) {
+        graficosPorProduto[canvasId].destroy();
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (typeof Chart === 'undefined') return;
+      if (typeof graficosPorProduto === 'undefined') window.graficosPorProduto = {};
+
+      window.graficosPorProduto[canvasId] = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: labels,
+          datasets: [{ data: scores, backgroundColor: cores }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 9 } } }
+          }
+        }
+      });
+    }
+
+    function abaCooperativaEstaAtiva() {
+      const secCoop = document.getElementById('container-cooperativas-calculo');
+      return secCoop && secCoop.style.display !== 'none';
+    }
+
+    function capturarImagensDosGraficos(containerEl) {
+      if (!containerEl) return [];
+      const canvases = Array.from(containerEl.querySelectorAll('canvas'));
+      return canvases.map((cvs, i) => {
+        const tituloBox = cvs.closest('div[style*="width: 260px"]')?.querySelector('h5')?.innerText || `Gráfico ${i + 1}`;
+        let imgSrc = '';
+        try {
+          imgSrc = cvs.toDataURL('image/png', 1.0);
+        } catch (_) {}
+        return { titulo: tituloBox, imgSrc };
+      }).filter(g => g.imgSrc && g.imgSrc.startsWith('data:image/png'));
+    }
+
+    function exportarRelatorioPDF() {
+      const ehCoop = abaCooperativaEstaAtiva();
+      const origemEl = ehCoop
+        ? document.getElementById('container-cooperativas-calculo')
+        : document.getElementById('sec-industria');
+
+      if (!origemEl) return;
+
+      const graficos = capturarImagensDosGraficos(origemEl);
+      const clone = origemEl.cloneNode(true);
+      clone.querySelectorAll('canvas').forEach(c => c.parentElement?.parentElement?.remove());
+      clone.querySelectorAll('button, .btn-excluir-linha').forEach(b => b.remove());
+
+      const graficosHTML = graficos.length > 0
+        ? `
+          <div style="margin-top:24px; page-break-inside:avoid;">
+            <h3 style="margin-bottom:12px; color:#071f18;">Gráficos de Score</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:20px;">
+              ${graficos.map(g => `
+                <div style="border:1px solid #cbd5e1; border-radius:10px; padding:12px; text-align:center; width:240px;">
+                  <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:#0b5134;">${g.titulo}</div>
+                  <img src="${g.imgSrc}" style="width:180px; height:180px; object-fit:contain;" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      const contaTexto = document.getElementById('badge-conta-ativa')?.innerText || 'CIRCULARIS';
+      const dataGeracao = new Date().toLocaleString('pt-BR');
+
+      const janelaRelatorio = window.open('', '_blank', 'width=900,height=700');
+      if (!janelaRelatorio) {
+        alert('Permita pop-ups no navegador para gerar o PDF.');
+        return;
+      }
+
+      janelaRelatorio.document.write(`
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8">
+          <title>Relatório de Métricas • Circularis</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; padding: 28px; }
+            .topo { border-bottom: 2px solid #15803d; padding-bottom: 12px; margin-bottom: 20px; }
+            .topo h1 { margin: 0 0 4px 0; font-size: 20px; color: #071f18; }
+            .topo p { margin: 0; font-size: 12px; color: #475569; }
+            table { width: 100%; border-collapse: collapse; margin: 14px 0 20px 0; font-size: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+            th { background: #f0fdf4; color: #064e3b; }
+            .winner-banner { background: #f0fdf4; border-left: 5px solid #16a34a; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+            @media print { .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="topo">
+            <h1>Relatório de Métricas & Desempenho — ${ehCoop ? 'Cooperativas' : 'Indústrias & Resíduos'}</h1>
+            <p>${contaTexto} • Gerado em ${dataGeracao}</p>
+          </div>
+          ${clone.innerHTML}
+          ${graficosHTML}
+          <script>
+            window.onload = function() {
+              setTimeout(function() { window.print(); }, 300);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      janelaRelatorio.document.close();
+    }
+
+    async function abrirModalParceria(identificador, tipo = 'industria') {
+      tipoAlvoSelecionado = tipo;
+
+      let alvo = null;
+      if (tipo === 'cooperativa') {
+        empresaSelecionadaIndex = String(identificador);
+        alvo = cooperativasGlobais.find(c => String(c.id) === String(identificador)) || null;
+      } else {
+        const encontrado = encontrarItemIndustriaPorChave(identificador);
+        if (!encontrado) return;
+        empresaSelecionadaIndex = encontrado.chave;
+        alvo = encontrado.emp;
+      }
+
+      const inputNome = document.getElementById('email-empresa-nome');
+      const inputEmail = document.getElementById('email-destino-real');
+      if (inputNome) inputNome.value = alvo?.nome || '';
+      if (inputEmail) inputEmail.value = alvo?.email || '';
+
+      const idBusca = String(alvo?.empId || alvo?.id || '').trim();
+      if (inputEmail && !inputEmail.value && idBusca) {
+        try {
+          const resp = await fetch('/api/feed/empresas');
+          if (resp.ok) {
+            const lista = await resp.json();
+            const registro = Array.isArray(lista)
+              ? lista.find(e => String(e.id_usu || e.id_usuario || e.id) === idBusca)
+              : null;
+            if (registro?.email) {
+              inputEmail.value = String(registro.email).trim();
+            }
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById('modal-parceria').style.display = 'flex';
+    }
+    
+    async function dispararPropostaEPerguntarAcordo() {
+      const btnEnviar = document.getElementById('btn-enviar-proposta-email');
+      const emailDigitado = document.getElementById('email-destino-real')?.value?.trim() || '';
+      const alvo = resolverDadosAlvo(empresaSelecionadaIndex, tipoAlvoSelecionado);
+      const idAlvoResolvido = alvo?.empId || alvo?.id || '';
+      const emailSalvoAlvo = String(alvo?.email || '').trim();
+      const emailDestino = emailSalvoAlvo || emailDigitado;
+
+      if (!emailDestino || !emailDestino.includes('@')) {
+        alert("Informe um e-mail válido ou cadastre o e-mail da indústria.");
+        return;
+      }
+
+      const nomeRemetente = obterNomeContaAtual() || 'Circularis';
+      const nomeAlvo = alvo?.nome || document.getElementById('email-empresa-nome')?.value || 'Parceiro';
+      const gastoAntigo = obterGastoAntigoUsuario(alvo);
+      const novoGasto = Number(alvo?.orcamentoTotal ?? alvo?.custoTotalCalculado ?? 0) || 0;
+      const comp = calcularEconomiaComparada(gastoAntigo, novoGasto);
+
+      const resumoMetricas = [
+        alvo?.produto ? `Produto: ${alvo.produto}` : null,
+        alvo?.servicos ? `Serviço: ${alvo.servicos}` : null,
+        alvo?.distanciaKm !== undefined ? `Distância: ${alvo.distanciaKm} km` : null
+      ].filter(Boolean).join(' • ');
+
+      if (btnEnviar) {
+        btnEnviar.disabled = true;
+        btnEnviar.innerText = 'Enviando...';
+      }
+
+      try {
+        const resp = await fetch('/api/metricas/enviar-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            idAlvo: idAlvoResolvido,
+            destinatario: emailDestino,
+            nomeEmpresa: nomeRemetente,
+            nomeAlvo,
+            gastoRealUsuario: comp.gastoReal,
+            valorEstimadoSistema: comp.valorReferencia,
+            economiaCalculada: comp.economia,
+            resumoMetricas
+          })
+        });
+
+        const dados = await resp.json();
+        if (!resp.ok) {
+          throw new Error(dados.erro || 'Falha ao enviar e-mail.');
+        }
+
+        alert(dados.mensagem || 'E-mail enviado com sucesso!');
+        fecharModal('modal-parceria');
+        setTimeout(() => {
+          document.getElementById('modal-pergunta-acordo').style.display = 'flex';
+        }, 250);
+      } catch (err) {
+        alert('Erro ao enviar e-mail: ' + err.message);
+      } finally {
+        if (btnEnviar) {
+          btnEnviar.disabled = false;
+          btnEnviar.innerText = '🚀 Enviar Proposta por E-mail';
+        }
+      }
+    }
+    function confirmarParceriaETrocarBotao() {
+      fecharModal('modal-pergunta-acordo');
+      const storageKey = tipoAlvoSelecionado === 'cooperativa'
+        ? chaveUsuario('acordosCooperativas')
+        : chaveUsuario('acordosEmpresas');
+
+      let acordos = JSON.parse(localStorage.getItem(storageKey)) || {};
+      acordos[String(empresaSelecionadaIndex)] = true;
+      localStorage.setItem(storageKey, JSON.stringify(acordos));
+
+      atualizarRankingCustomizado();
+      atualizarRankingCooperativas();
+      abrirAgendamentoParaEmpresa(empresaSelecionadaIndex, tipoAlvoSelecionado);
+    }
+
+    function abrirAgendamentoParaEmpresa(identificador, tipo = 'industria') {
+      tipoAlvoSelecionado = tipo;
+      if (tipo === 'cooperativa') {
+        empresaSelecionadaIndex = String(identificador);
+      } else {
+        const encontrado = encontrarItemIndustriaPorChave(identificador);
+        empresaSelecionadaIndex = encontrado ? encontrado.chave : String(identificador);
+      }
+      document.getElementById('inp-data-agendada').value = obterDataHojeLocal();
+      document.getElementById('modal-agendar-data').style.display = 'flex';
+    }
+
+    function salvarDataEGerarQRCode() {
+      const inputData = document.getElementById('inp-data-agendada').value;
+      if (!inputData) {
+        alert("Por favor, selecione a data!");
+        return;
+      }
+
+      dataAgendadaGlobal = inputData;
+      const storageKey = tipoAlvoSelecionado === 'cooperativa'
+        ? chaveUsuario('datasAgendadasCooperativas')
+        : chaveUsuario('datasAgendadasEmpresas');
+
+      let datasSalvas = JSON.parse(localStorage.getItem(storageKey)) || {};
+      datasSalvas[String(empresaSelecionadaIndex)] = inputData;
+      localStorage.setItem(storageKey, JSON.stringify(datasSalvas));
+
+      fecharModal('modal-agendar-data');
+      atualizarRankingCustomizado();
+      atualizarRankingCooperativas();
+      exibirQRCodePlataforma(empresaSelecionadaIndex, tipoAlvoSelecionado);
+    }
+
+    function abrirQRCodeExistente(identificador, tipo = 'industria') {
+      tipoAlvoSelecionado = tipo;
+      let chaveAlvo = String(identificador);
+      if (tipo !== 'cooperativa') {
+        const encontrado = encontrarItemIndustriaPorChave(identificador);
+        if (encontrado) chaveAlvo = encontrado.chave;
+      }
+      empresaSelecionadaIndex = chaveAlvo;
+
+      const storageKey = tipo === 'cooperativa'
+        ? chaveUsuario('datasAgendadasCooperativas')
+        : chaveUsuario('datasAgendadasEmpresas');
+
+      const datasSalvas = JSON.parse(localStorage.getItem(storageKey)) || {};
+      dataAgendadaGlobal = datasSalvas[chaveAlvo] || obterDataHojeLocal();
+      exibirQRCodePlataforma(chaveAlvo, tipo);
+    }
+
+    function simularLeituraQRCode() {
+      const alvo = resolverDadosAlvo(empresaSelecionadaIndex, tipoAlvoSelecionado);
+      const hoje = obterDataHojeLocal();
+      const idPontuacao = tipoAlvoSelecionado === 'cooperativa'
+        ? (alvo ? String(alvo.id) : String(empresaSelecionadaIndex))
+        : String(empresaSelecionadaIndex);
+
+      processarConfirmacaoPontuacao({
+        id: idPontuacao,
+        empId: alvo && alvo.empId ? String(alvo.empId) : (tipoAlvoSelecionado === 'cooperativa' ? String(empresaSelecionadaIndex) : ''),
+        nome: alvo ? alvo.nome : '',
+        meuNome: obterNomeContaAtual(),
+        produto: alvo && alvo.produto ? alvo.produto : '',
+        servico: alvo && alvo.servicos ? alvo.servicos : '',
+        tipo: tipoAlvoSelecionado,
+        userId: idusuario || '',
+        date: dataAgendadaGlobal || hoje,
+        pontosAdd: 10,
+        ts: `${Date.now()}_${empresaSelecionadaIndex}`
+      });
+
+      atualizarRankingCustomizado();
+      atualizarRankingCooperativas();
+      fecharModal('modal-qrcode');
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      }
+    }
+
+    function exibirQRCodePlataforma(empresaId, tipo = 'industria') {
+      empresaSelecionadaIndex = String(empresaId);
+      tipoAlvoSelecionado = tipo;
+
+      const alvo = resolverDadosAlvo(empresaSelecionadaIndex, tipo);
+      const hoje = obterDataHojeLocal();
+      const dataFinal = dataAgendadaGlobal || hoje;
+
+      if (dataFinal !== hoje) {
+        document.getElementById('box-agendado-futuro').style.display = 'block';
+        document.getElementById('box-qrcode-liberado').style.display = 'none';
+
+        const partes = dataFinal.split('-');
+        document.getElementById('disp-data-pendente').innerText = `${partes[2]}/${partes[1]}/${partes[0]}`;
+      } else {
+        document.getElementById('box-agendado-futuro').style.display = 'none';
+        const boxLiberado = document.getElementById('box-qrcode-liberado');
+        boxLiberado.style.display = 'block';
+
+        const linkGitHubPages = "https://marianapires23.github.io/circularis/";
+        const meuNomeConta = obterNomeContaAtual().slice(0, 35);
+        const returnUrl = `${window.location.origin}${window.location.pathname}`;
+
+        const params = new URLSearchParams({
+          id: alvo ? String(alvo.id) : String(empresaId),
+          empId: alvo && alvo.empId ? String(alvo.empId) : (tipo === 'cooperativa' ? String(empresaId) : ''),
+          type: tipo,
+          user: idusuario || '',
+          meuNome: meuNomeConta,
+          date: dataFinal,
+          return_url: returnUrl
+        });
+
+        if (alvo) {
+          params.set('nome', String(alvo.nome || '').slice(0, 35));
+          params.set('dist', alvo.distanciaKm ?? '');
+
+          if (tipo === 'cooperativa') {
+            params.set('custo', alvo.custoTotalCalculado ?? '');
+            params.set('servico', String(alvo.servicos || '').slice(0, 35));
+          } else {
+            params.set('produto', String(alvo.produto || '').slice(0, 35));
+            params.set('qtd', alvo.quantidade ?? '');
+            params.set('valor', alvo.orcamentoTotal ?? '');
+          }
+        }
+
+        const urlFinalQR = `${linkGitHubPages}?${params.toString()}`;
+        boxLiberado.innerHTML = `
+          <div style="display:flex; justify-content:center; margin: 18px 0;">
+            <div id="qrcode"></div>
+          </div>
+          <button class="btn-success" onclick="simularLeituraQRCode()" style="width:100%; margin-top:6px;">
+            ✅ Confirmar Leitura do QR Code (+10 pts)
+          </button>
+        `;
+
+        const qrContainer = document.getElementById('qrcode');
+        let geradoLocalmente = false;
+        if (typeof QRCode !== 'undefined') {
+          try {
+            new QRCode(qrContainer, {
+              text: urlFinalQR,
+              width: 190,
+              height: 190,
+              colorDark: "#071f18",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.L
+            });
+            geradoLocalmente = true;
+          } catch (err) {
+            console.warn("Falha na geração local do QR Code, usando fallback:", err);
+          }
+        }
+
+        if (!geradoLocalmente) {
+          const imgFallback = document.createElement('img');
+          imgFallback.src = `https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(urlFinalQR)}`;
+          imgFallback.alt = "QR Code de Validação";
+          imgFallback.style.cssText = "width:190px; height:190px; border-radius:8px;";
+          qrContainer.appendChild(imgFallback);
+        }
+      }
+
+      document.getElementById('modal-qrcode').style.display = 'flex';
+    }
+
+    function simularChegadaDoDia() {
+      const hoje = obterDataHojeLocal();
+      dataAgendadaGlobal = hoje;
+
+      const storageKey = tipoAlvoSelecionado === 'cooperativa'
+        ? chaveUsuario('datasAgendadasCooperativas')
+        : chaveUsuario('datasAgendadasEmpresas');
+
+      let datasSalvas = JSON.parse(localStorage.getItem(storageKey)) || {};
+      datasSalvas[String(empresaSelecionadaIndex)] = hoje;
+      localStorage.setItem(storageKey, JSON.stringify(datasSalvas));
+
+      atualizarRankingCustomizado();
+      atualizarRankingCooperativas();
+      exibirQRCodePlataforma(empresaSelecionadaIndex, tipoAlvoSelecionado);
+    }
+
+    function fecharModal(idModal) {
+      const modal = document.getElementById(idModal);
+      if (modal) modal.style.display = 'none';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarDadosDoBanco();
+    });
+  </script>
+</body>
+</html>

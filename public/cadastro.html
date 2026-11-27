@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro | Bem Vindo a CirculaRis</title>
+    <link rel="stylesheet" href="css/estilocadtcc.css">
+    <link rel="icon" type="image/png" href="img/circularis.png">
+</head>
+<body>
+    <canvas id="particles-canvas" class="particles-bg"></canvas>
+
+    <main class="container">
+        <div class="card">
+            
+            <!-- Lado Esquerdo: Logo e Título -->
+            <div class="card-image-section">
+                <div class="card-header">
+                    <img src="img/agora vai imagemtcc.png" alt="Logo da empresa CirculaRis" class="card-logo">
+                </div>
+            </div>
+
+            <!-- Lado Direito: Formulário e Botões -->
+            <div class="card-content-section">
+                <h1>Cadastro</h1>
+                <br>
+                <div class="form-group">
+                    <form id="formCadastro" novalidate>
+                        
+                        <!-- Campo para Seleção do Perfil -->
+                        <select id="cadTipoUsuario" required>
+                            <option value="" disabled selected>Selecione o tipo de perfil</option>
+                            <option value="industria">Indústria (Geradora de Resíduos)</option>
+                            <option value="cooperativa">Cooperativa</option>
+                        </select>
+
+                        <input type="text" id="cadnome" placeholder="Nome da Empresa" required>
+                        <input type="email" id="cadEmail" placeholder="Digite o email da Empresa" required>
+                        <input type="text" id="cadcnpj" placeholder="Digite o CNPJ da Empresa" maxlength="18" required>
+                        <input type="text" id="cadlocalizacao" placeholder="Digite a Localização da Empresa" required>
+                        <input type="tel" id="cadtelefone" placeholder="Digite o Telefone da Empresa" maxlength="15" required>
+                        <input type="text" id="caddescricao" placeholder="Digite a Descrição da Empresa" required>
+                        <input type="password" id="cadSenha" placeholder="Digite sua senha" required>
+                        
+                        <div class="botoes-container" style="margin-top: 15px;">
+                            <button type="submit" class="btn-principal">Cadastrar</button>
+                        </div>
+                        
+                    </form>
+
+                    <p id="mensagem" style="margin-top: 15px; font-weight: bold; min-height: 20px;"></p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Scripts externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-masker/1.2.0/vanilla-masker.min.js"></script>
+    <script src="js/javadotcc.js"></script>
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let particlesArray = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                init();
+            });
+
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 3 + 1; // Tamanho do ponto
+                    this.speedX = (Math.random() - 0.5) * 0.5; // Velocidade X
+                    this.speedY = (Math.random() - 0.5) * 0.5; // Velocidade Y
+                    this.color = 'rgba(255, 255, 255, 0.5)'; // Cor das partículas (brancas transparentes)
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    // Rebater nas bordas
+                    if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                    if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+                }
+
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                particlesArray = [];
+                const numberOfParticles = Math.floor((canvas.width * canvas.height) / 60000);
+                for (let i = 0; i < numberOfParticles; i++) {
+                    particlesArray.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+                }
+                requestAnimationFrame(animate);
+            }
+
+            init();
+            animate();
+        }
+    </script>
+</body>
+</html>

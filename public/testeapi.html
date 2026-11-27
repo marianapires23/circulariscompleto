@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anunciar Lote — Circularis</title>
+    <link rel="icon" type="image/png" href="img/circularis.png">
+    
+    <!-- Fonts Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Folha de Estilo Global -->
+    <link rel="stylesheet" href="global.css">
+
+    <!-- BIBLIOTECAS DA IA (TENSORFLOW.JS + TEACHABLE MACHINE) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+    <div class="wrap">
+        <div class="tag">
+            <span><span class="status-dot"></span>PLATAFORMA ATIVA</span>
+            <span>ÁREA DO VENDEDOR</span>
+        </div>
+        <div class="tag">
+            <a href="home.html" style="color: inherit; text-decoration: none;">← VOLTAR AO INÍCIO</a>
+        </div>
+    </div>
+</div>
+
+<!-- HEADER / HERO -->
+<header class="hero" style="padding-bottom: 20px;">
+    <div class="wrap hero-inner">
+        <div class="brand-row">
+            <a href="home.html" class="brand">
+                <div class="brand-mark">
+                    <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+                </div>
+                <div>
+                    <div class="brand-name">Circularis</div>
+                    <div class="brand-sub">Bolsa Industrial</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <!-- CARD BRANCO -->
+        <div class="form-container">
+            <h1 class="form-title">Anunciar Novo Lote</h1>
+            <p class="form-subtitle">Preencha os dados do resíduo ou insumo industrial para disponibilizar no mercado.</p>
+
+            <form id="formAnuncio">
+    <!-- TÍTULO DO LOTE -->
+    <div class="form-group">
+        <label for="nomeLote">Título do Lote / Material *</label>
+        <input type="text" id="nomeLote" class="form-control" placeholder="Ex: Garrafas PET Pós-Consumo Prensadas" required>
+    </div>
+
+    <!-- CAPTURA / UPLOAD DE IMAGEM & CLASSIFICAÇÃO POR IA -->
+    <div class="form-group">
+        <label for="imgFile">Foto do Lote / Resíduo *</label>
+        <input type="file" id="imgFile" class="form-control" accept="image/*" onchange="classificarFoto(event)">
+        
+        <div>
+            <button type="button" class="camera-btn" onclick="abrirCamera()">📷 Tirar Foto com Câmera</button>
+            <button type="button" id="btnCapturar" class="camera-btn camera-btn-secondary" onclick="tirarFoto()" style="display: none;">⚪ Capturar Foto</button>
+        </div>
+
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="canvasCamera" style="display: none;"></canvas>
+        <img id="previewFoto" alt="Pré-visualização do Resíduo">
+        <p id="statusIA" style="color: #4a6354;">Iniciando IA de classificação...</p>
+    </div>
+
+    <!-- CATEGORIA E FREQUÊNCIA -->
+    <div class="form-row">
+        <div class="form-group">
+            <label for="categoriaSelect">Categoria *</label>
+            <select id="categoriaSelect" class="form-control" required>
+                <option value="" disabled selected>Selecione uma categoria</option>
+                <option value="Plástico">Plástico</option>
+                <option value="Metal">Metal</option>
+                <option value="Vidro">Vidro</option>
+                <option value="Papel">Papel</option>
+                <option value="Madeira">Madeira</option>
+                <option value="Borracha">Borracha</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="frequenciaSelect">Frequência de Geração *</label>
+            <select id="frequenciaSelect" class="form-control" required>
+                <option value="" disabled selected>Selecione a frequência</option>
+                <option value="Pontual">Lote Único (Pontual)</option>
+                <option value="Diário">Diário</option>
+                <option value="Semanal">Semanal</option>
+                <option value="Quinzenal">Quinzenal</option>
+                <option value="Mensal">Mensal</option>
+                <option value="Anual">Anual</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- PESO + UNIDADE DE MEDIDA -->
+    <div class="form-group">
+        <label for="pesoInput">Peso / Quantidade *</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="number" step="0.01" min="0" id="pesoInput" class="form-control" placeholder="Ex: 500" style="flex: 2;" required>
+            <select id="unidadeMedidaSelect" class="form-control" style="flex: 1;" required>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="t">Tonelada(s)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- VALOR ESTIMADO & NEGOCIAÇÃO -->
+    <div class="form-row">
+        <div class="form-group">
+            <label for="precoInput">Valor Estimado Total (R$) *</label>
+            <input type="text" id="precoInput" class="form-control" placeholder="R$ 0,00" required>
+        </div>
+
+        <div class="form-group">
+            <label for="abertoNegociacaoSelect">Aberto a Negociação? *</label>
+            <select id="abertoNegociacaoSelect" class="form-control" required>
+                <option value="true" selected>Sim (Aberto a propostas)</option>
+                <option value="false">Não (Valor Fixo)</option>
+            </select>
+        </div>
+    </div>
+    <!-- CAMPO ÚNICO DE LOCALIZAÇÃO (EDITÁVEL) -->
+<div class="form-group">
+    <label for="localizacaoInput">Localização do Lote *</label>
+    <input type="text" id="localizacaoInput" class="form-control" placeholder="Carregando sua localização..." required>
+</div>
+
+    <!-- AÇÕES -->
+    <div class="form-actions">
+        <a href="home.html" class="btn-cancel">Cancelar</a>
+        <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">Publicar Lote</button>
+    </div>
+</form>
+
+    <div class="wrap">
+        <div class="foot-bottom">
+            <span>© 2026 CIRCULARIS — TODOS OS DIREITOS RESERVADOS</span>
+            <span>AMBIENTE SEGURO & CERTIFICADO</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+// ==========================================
+// 1. MÁSCARA MONETÁRIA EM TEMPO REAL (R$)
+// ==========================================
+const precoInput = document.getElementById('precoInput');
+
+precoInput.addEventListener('input', (e) => {
+    let value = e.target.value.replace(/\D/g, '');
+    if (!value) {
+        e.target.value = '';
+        return;
+    }
+    
+    let numericValue = (parseFloat(value) / 100).toFixed(2);
+    let parts = numericValue.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    
+    e.target.value = 'R$ ' + parts.join(',');
+});
+
+
+// ==========================================
+// 2. CARREGAMENTO DINÂMICO DE UF E CIDADES (IBGE)
+// ==========================================
+const ufSelect = document.getElementById('ufSelect');
+const cidadeSelect = document.getElementById('cidadeSelect');
+
+async function loadEstados() {
+    try {
+        const response = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome');
+        const estados = await response.json();
+
+        ufSelect.innerHTML = '<option value="" disabled selected>Selecione o Estado</option>';
+        estados.forEach(uf => {
+            const option = document.createElement('option');
+            option.value = uf.sigla;
+            option.textContent = `${uf.nome} (${uf.sigla})`;
+            ufSelect.appendChild(option);
+        });
+    } catch (err) {
+        console.error('Erro ao carregar estados:', err);
+        ufSelect.innerHTML = '<option value="" disabled>Erro ao carregar estados</option>';
+    }
+}
+
+ufSelect.addEventListener('change', async (e) => {
+    const uf = e.target.value;
+    cidadeSelect.disabled = true;
+    cidadeSelect.innerHTML = '<option value="" disabled selected>Carregando cidades...</option>';
+
+    try {
+        const response = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
+        const cidades = await response.json();
+
+        cidadeSelect.innerHTML = '<option value="" disabled selected>Selecione a Cidade</option>';
+        cidades.forEach(cidade => {
+            const option = document.createElement('option');
+            option.value = cidade.nome;
+            option.textContent = cidade.nome;
+            cidadeSelect.appendChild(option);
+        });
+        cidadeSelect.disabled = false;
+    } catch (err) {
+        console.error('Erro ao carregar cidades:', err);
+        cidadeSelect.innerHTML = '<option value="" disabled>Erro ao carregar cidades</option>';
+    }
+});
+
+loadEstados();
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+    });
+}
+
+
+// ==========================================
+// 3. INTEGRAÇÃO DA INTELIGÊNCIA ARTIFICIAL E CÂMERA
+// ==========================================
+// Lembre-se de manter a barra '/' no final do link do seu modelo:
+const URL_MODELO = "https://teachablemachine.withgoogle.com/models/dLYznee4Q/";
+
+let model, maxPredictions, streamCamera = null;
+
+// Inicializa a IA assim que a página é carregada
+window.addEventListener('DOMContentLoaded', async () => {
+    const statusIA = document.getElementById('statusIA');
+    try {
+        const modelURL = URL_MODELO + "model.json";
+        const metadataURL = URL_MODELO + "metadata.json";
+
+        model = await tmImage.load(modelURL, metadataURL);
+        maxPredictions = model.getTotalClasses();
+
+        if (statusIA) {
+            statusIA.style.color = "#123827";
+            statusIA.innerText = "✓ IA pronta para classificar materiais!";
+        }
+    } catch (err) {
+        console.error("Erro ao carregar modelo:", err);
+        if (statusIA) {
+            statusIA.style.color = "#c0392b";
+            statusIA.innerText = "⚠️ Não foi possível carregar o modelo automático de IA.";
+        }
+    }
+});
+
+// Trata o arquivo vindo do input do tipo File
+function classificarFoto(event) {
+    const file = event.target.files[0];
+    const imgPreview = document.getElementById('previewFoto');
+
+    if (!file) return;
+
+    pararCamera();
+    document.getElementById('webcam').style.display = 'none';
+    document.getElementById('btnCapturar').style.display = 'none';
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        imgPreview.src = e.target.result;
+        imgPreview.style.display = 'block';
+        imgPreview.onload = () => processarImagemIA(imgPreview);
+    };
+    reader.readAsDataURL(file);
+}
+
+// Abre a Câmera no Navegador
+async function abrirCamera() {
+    const video = document.getElementById('webcam');
+    const btnCapturar = document.getElementById('btnCapturar');
+    const imgPreview = document.getElementById('previewFoto');
+
+    try {
+        imgPreview.style.display = 'none';
+        streamCamera = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: 'environment' }, 
+            audio: false 
+        });
+
+        video.srcObject = streamCamera;
+        video.style.display = 'block';
+        btnCapturar.style.display = 'inline-flex';
+    } catch (err) {
+        console.error("Erro ao acessar câmera:", err);
+        alert("Não foi possível abrir a câmera. Verifique as permissões do seu navegador.");
+    }
+}
+
+// Bate a foto da câmera e envia para a IA
+function tirarFoto() {
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvasCamera');
+    const imgPreview = document.getElementById('previewFoto');
+    const btnCapturar = document.getElementById('btnCapturar');
+
+    if (!video.srcObject) return;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext('2d');
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    imgPreview.src = dataUrl;
+    imgPreview.style.display = 'block';
+
+    pararCamera();
+    video.style.display = 'none';
+    btnCapturar.style.display = 'none';
+
+    processarImagemIA(imgPreview);
+}
+
+function pararCamera() {
+    if (streamCamera) {
+        streamCamera.getTracks().forEach(track => track.stop());
+        streamCamera = null;
+    }
+}
+
+// Executa a leitura visual com o TensorFlow
+async function processarImagemIA(elementoImagem) {
+    const statusIA = document.getElementById('statusIA');
+    const selectCategoria = document.getElementById('categoriaSelect');
+
+    if (!model) {
+        if (statusIA) statusIA.innerText = "Aguarde a IA carregar...";
+        return;
+    }
+
+    if (statusIA) {
+        statusIA.style.color = "#0056b3";
+        statusIA.innerText = "Analisando material com IA...";
+    }
+
+    const prediction = await model.predict(elementoImagem);
+
+    let maiorPorcentagem = 0;
+    let categoriaIdentificada = "";
+
+    for (let i = 0; i < maxPredictions; i++) {
+        if (prediction[i].probability > maiorPorcentagem) {
+            maiorPorcentagem = prediction[i].probability;
+            categoriaIdentificada = prediction[i].className;
+        }
+    }
+
+    if (maiorPorcentagem > 0.5) {
+        // Mapeamento exato com as opções do seu <select>
+        if (selectCategoria) {
+            for (let option of selectCategoria.options) {
+                if (option.value.toLowerCase() === categoriaIdentificada.toLowerCase()) {
+                    selectCategoria.value = option.value;
+                    break;
+                }
+            }
+        }
+        
+        const certeza = (maiorPorcentagem * 100).toFixed(0);
+        if (statusIA) {
+            statusIA.style.color = "#123827";
+            statusIA.innerText = `✓ IA Detectou: ${categoriaIdentificada} (${certeza}% de certeza)`;
+        }
+    } else {
+        if (statusIA) {
+            statusIA.style.color = "#d35400";
+            statusIA.innerText = "Material não identificado com certeza. Selecione manualmente.";
+        }
+    }
+}
+</script>
+
+<!-- Script para comunicação com seu banco de dados -->
+<script src="js/cadprodbd.js"></script>
+
+</body>
+</html>

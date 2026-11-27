@@ -1,0 +1,361 @@
+:root {
+  --green-pale-2: #bfe0b2;      /* Verde pastel do Hero */
+  --text-dark: #072217;
+  --bg-main: #0a2e20;
+
+  --primary-color: #2e7d32;
+  --primary-hover: #1b5e20;
+  --bg-color: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  padding: 30px 15px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hero-topbar {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 36px 12px 84px;
+  background-color: #072419;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #cde2d5;
+}
+
+.hero-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  color: #34d399;
+  font-size: 0.85rem;
+}
+
+.hero-topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-topbar-links a {
+  color: #cde2d5;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.hero-topbar-links a:hover {
+  color: #ffffff;
+}
+
+.perfil-hero,
+.page-header {
+  width: 100%;
+  padding: 36px 40px 44px;
+  background-color: var(--green-pale-2);
+  background-image:
+    linear-gradient(to right, rgba(13, 56, 39, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 56, 39, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-repeat: repeat;
+  border-bottom: 1px solid rgba(13, 56, 39, 0.15);
+}
+
+.perfil-hero-toprow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(13, 56, 39, 0.2);
+  color: #0b3323;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.hero-pill-sep {
+  opacity: 0.45;
+}
+
+.hero-right-note {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #264a3b;
+}
+
+.perfil-hero-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #1c4c38;
+  margin-bottom: 8px;
+}
+
+.perfil-hero-title,
+.page-header h1 {
+  font-size: 2.35rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.perfil-hero-desc,
+.page-header p {
+  font-size: 0.96rem;
+  color: #1c4635;
+  max-width: 680px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+.perfil-content {
+  width: 100%;
+  padding: 36px 40px 48px;
+  background-color: var(--bg-main);
+}
+
+.top-side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+  margin-bottom: 32px;
+  align-items: stretch;
+}
+
+/* HEADER */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-header h1 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+.page-header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* CHIPS DE PRIORIDADE */
+.priority-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.chip {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip.active, .chip:hover {
+  background-color: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+/* CARD CAMPEÃO / DESTAQUE */
+.featured-section {
+  background-color: var(--card-bg);
+  border: 2px solid var(--primary-color);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.featured-badge {
+  background-color: var(--primary-color);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.featured-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.company-tag {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.featured-main h2 {
+  font-size: 1.3rem;
+  margin: 2px 0 6px 0;
+}
+
+.material-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.metrics-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metric-box {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  padding: 10px 16px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-box.highlight {
+  border-color: var(--primary-color);
+  background-color: rgba(46, 125, 50, 0.05);
+}
+
+.m-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.m-value {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.metric-box.highlight .m-value {
+  color: var(--primary-color);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+/* TABELA DEMAIS EMPRESAS */
+.table-section {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  padding: 20px;
+}
+
+.table-section h3 {
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.metrics-table th {
+  background-color: var(--bg-color);
+  padding: 12px 16px;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.metrics-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.price-text {
+  font-weight: bold;
+  color: var(--text-main);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn-outline:hover {
+  background-color: var(--bg-color);
+}

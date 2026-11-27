@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Circularis | Meu Carrinho</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="global.css">
+    <link rel="icon" type="image/png" href="img/circularis.png" />
+<style>
+    :root {
+      --green-dark: #0b5134;
+      --green-deep: #081a11;
+      --green-main: #16834f;
+      --green: #52b788;
+      --green-light: #e8f5e9;
+      --green-pale: #eaf5ed;
+      --green-soft: #dceede;
+      --hero-green: #b9dcb3;
+      --text: #18362a;
+      --muted: #6b8274;
+      --border: #c9dfce;
+      --white: #ffffff;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", sans-serif;
+      color: var(--text);
+      background: var(--green-soft);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* MENU LATERAL */
+    .app-sidebar {
+      width: 256px;
+      background: #081a11;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1000;
+      transition: transform .28s ease;
+      transform: translateX(-100%);
+    }
+
+    /* Menu aberto no celular */
+    body.sidebar-open .app-sidebar,
+    .app-sidebar.open {
+      transform: translateX(0) !important;
+    }
+
+    /* No computador, o menu fica visível por padrão e pode ser recolhido */
+    @media (min-width: 769px) {
+      .app-sidebar {
+        transform: translateX(0);
+      }
+
+      body.sidebar-collapsed .app-sidebar {
+        transform: translateX(-100%);
+      }
+
+      body.sidebar-collapsed .app-main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      body.sidebar-collapsed .hamburger-btn {
+        left: 20px;
+      }
+
+      body:not(.sidebar-collapsed) .hamburger-btn {
+        left: 276px;
+      }
+
+      body.sidebar-collapsed .sidebar-overlay {
+        display: none !important;
+      }
+    }
+
+    .brand-sidebar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: white;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 0 8px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .brand-sidebar img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .sidebar-label {
+      margin: 26px 12px 10px;
+      color: #789b85;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 14px;
+      color: #a3c4b0;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: .2s;
+    }
+
+    .sidebar-menu a i,
+    .sidebar-footer a i {
+      width: 26px;
+      text-align: center;
+      font-size: 22px !important;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu li.active a {
+      background: rgba(82, 183, 136, .13);
+      color: #65d69b;
+    }
+
+    .sidebar-menu li.active a {
+      font-weight: 700;
+      box-shadow: inset 3px 0 #52b788;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, .09);
+      padding-top: 16px;
+    }
+
+    .sidebar-footer a {
+      color: #e59b9b;
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer a:hover {
+      background: rgba(255, 100, 100, .08);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(5, 25, 15, .6);
+    }
+
+    /* ===== BOTÃO HAMBÚRGUER ===== */
+    .hamburger-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1200;
+      width: 42px;
+      height: 42px;
+      background: #081a11;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: left 0.28s ease, background 0.2s;
+    }
+
+    .hamburger-btn:hover {
+      background: #0e2a1b;
+    }
+
+    .hamburger-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: #ffffff;
+    }
+
+    .hamburger-btn .icon-close {
+      display: none;
+    }
+
+    /* Troca ícone do botão quando está aberto */
+    body.sidebar-open .hamburger-btn .icon-open {
+      display: none;
+    }
+
+    body.sidebar-open .hamburger-btn .icon-close {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .hamburger-btn {
+        left: 16px;
+        top: 16px;
+      }
+
+      body.sidebar-open .hamburger-btn {
+        left: 200px;
+      }
+
+      .app-sidebar {
+        width: 240px;
+        box-sizing: border-box;
+      }
+
+      /* Exibe a camada escura quando aberto */
+      body.sidebar-open .sidebar-overlay,
+      .sidebar-overlay.show {
+        display: block;
+      }
+    }
+
+    /* ESTRUTURA */
+    .page {
+      min-height: 100vh;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* BARRA SUPERIOR */
+    .topbar {
+      background: #0D3D2A;
+      font-size: 12.5px;
+      letter-spacing: .03em;
+    }
+
+    .topbar .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 28px;
+      font-family: 'IBM Plex Mono', monospace;
+      opacity: .85;
+    }
+
+    .topbar .tag {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #52745a;
+      color: #35be70;
+      padding: 8px 12px;
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7fd99a;
+      display: inline-block;
+      margin-right: 6px;
+      box-shadow: 0 0 0 3px rgba(127, 217, 154, 0.15);
+    }
+
+    /* HERO - VERDE DA PÁGINA DO MERCADO */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 36px 30px;
+      background:
+        linear-gradient(rgba(18, 91, 54, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 91, 54, .07) 1px, transparent 1px),
+        linear-gradient(120deg, #b9dcb3 0%, #c5e2c0 75%, #b9dcb3 100%);
+      background-size: 28px 28px, 28px 28px, auto;
+      border-bottom: 1px solid #a9cfa9;
+      color: var(--green-deep);
+    }
+
+    .hero-inner,
+    .content-inner {
+      max-width: 1320px;
+      width: 100%;
+      margin: auto;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(11, 81, 52, .09);
+      border: 1px solid rgba(11, 81, 52, .12);
+      color: var(--green-dark);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .7px;
+    }
+
+    .brand-tag i {
+      font-size: 22px !important;
+      color: var(--green-main);
+    }
+
+    .hero-company {
+      color: #42694e;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .hero-eyebrow {
+      color: #326f47;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0 0 9px;
+    }
+
+    .hero h1 {
+      color: #050c08;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(27px, 3.5vw, 42px);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      margin: 0 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-description {
+      max-width: 620px;
+      color: #3e6249;
+      font-size: 13px;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--green-dark);
+      color: white;
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .btn-primary:hover {
+      background: #137044;
+      transform: translateY(-1px);
+    }
+
+    .btn-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: 1px solid #a9cbb0;
+      border-radius: 10px;
+      color: var(--green-dark);
+      background: rgba(255, 255, 255, .65);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .btn-light:hover {
+      background: rgba(255, 255, 255, .9);
+    }
+
+    .hero-actions .btn-primary i,
+    .hero-actions .btn-light i {
+      font-size: 20px !important;
+    }
+
+    /* CONTEÚDO */
+    .content {
+      flex: 1;
+      padding: 30px 36px 50px;
+      background: #0D3D2A;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .section-heading h2 {
+      margin: 0 0 5px;
+      font-family: "Space Grotesk", sans-serif;
+      color: #ececec;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: #5e7e68;
+      font-size: 11px;
+    }
+
+    .sort-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #55745e;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .sort-control select {
+      border: 1px solid #c5ddca;
+      background: #f8fcf8;
+      color: var(--green-dark);
+      padding: 10px 12px;
+      border-radius: 9px;
+      outline: none;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* FILTROS */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 15px;
+      background: #edf6ee;
+      border: 1px solid #c5ddca;
+      border-radius: 15px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px rgba(20, 70, 40, .035);
+    }
+
+    .filter-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      background: #dcebe0;
+      color: #466a53;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: .2s;
+    }
+
+    .category-btn i {
+      font-size: 23px !important;
+      line-height: 1 !important;
+    }
+
+    .category-btn:hover {
+      background: #c9e3cf;
+      color: var(--green-dark);
+    }
+
+    .category-btn.active {
+      background: var(--green-dark);
+      color: white;
+      border-color: var(--green-dark);
+    }
+
+    .search-box {
+      position: relative;
+      width: min(100%, 300px);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #789783;
+      font-size: 22px !important;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #f8fcf8;
+      border: 1px solid #cfe2d2;
+      border-radius: 9px;
+      padding: 10px 12px 10px 42px;
+      color: var(--text);
+      font-size: 11px;
+      outline: none;
+      transition: .2s;
+    }
+
+    .search-box input:focus {
+      border-color: #75bd91;
+      box-shadow: 0 0 0 3px rgba(82, 183, 136, .1);
+      background: white;
+    }
+
+    /* GRID DO CARRINHO */
+    .cart-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      align-items: start;
+      gap: 22px;
+    }
+
+    .items-column {
+      min-width: 0;
+    }
+
+    .items-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      color: #5c7964;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .items-caption strong {
+      color: var(--green-dark);
+    }
+
+    #cart-items-container {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    /* CARDS DOS PRODUTOS */
+    .product-card {
+      display: flex;
+      gap: 17px;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid #c8dfcd;
+      border-radius: 15px;
+      box-shadow: 0 3px 13px rgba(24, 65, 39, .045);
+      transition: .2s;
+      min-width: 0;
+    }
+
+    .product-card:hover {
+      border-color: #91c6a0;
+      box-shadow: 0 7px 20px rgba(24, 65, 39, .08);
+      transform: translateY(-1px);
+    }
+
+    .product-image {
+      position: relative;
+      flex: 0 0 145px;
+      width: 145px;
+      height: 145px;
+      overflow: hidden;
+      border-radius: 11px;
+      background: #e5f1e7;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .035);
+      border-radius: inherit;
+    }
+
+    .category-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      border: 1px solid transparent;
+    }
+
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .product-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .product-title {
+      color: #183c29;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.45;
+      margin: 1px 0 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .product-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 14px;
+      color: #68816f;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .product-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .product-meta i {
+      color: #4d9b69;
+      font-size: 20px !important;
+    }
+
+    .remove-btn {
+      flex-shrink: 0;
+      border: 1px solid #f1e4e4;
+      color: #b77a7a;
+      background: #fffafa;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .remove-btn i {
+      font-size: 20px !important;
+    }
+
+    .remove-btn:hover {
+      background: #fff0f0;
+      color: #c43d3d;
+      border-color: #efc6c6;
+    }
+
+    .product-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-top: 1px solid #e4eee6;
+      padding-top: 11px;
+    }
+
+    .quantity-display {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quantity-label {
+      font-size: 9px;
+      color: #789080;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .quantity-value {
+      color: #27553a;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .price-display {
+      text-align: right;
+    }
+
+    .unit-price {
+      color: #718777;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      margin-bottom: 4px;
+    }
+
+    .total-price {
+      color: var(--green-dark);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    /* RESUMO DO PEDIDO */
+    .summary-card {
+      position: sticky;
+      top: 20px;
+      background: #f7fbf7;
+      border: 1px solid #c5ddca;
+      border-radius: 16px;
+      box-shadow: 0 5px 22px rgba(20, 70, 40, .07);
+      overflow: hidden;
+    }
+
+    .summary-header {
+      background: linear-gradient(120deg, #0b5134, #176a43);
+      color: white;
+      padding: 18px 19px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-header h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .summary-header h3 i {
+      font-size: 22px !important;
+    }
+
+    .summary-count {
+      background: rgba(255, 255, 255, .13);
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: #e3f5e9;
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      white-space: nowrap;
+    }
+
+    .summary-body {
+      padding: 19px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      color: #607967;
+      font-size: 11px;
+      margin-bottom: 16px;
+    }
+
+    .summary-line strong {
+      color: #244832;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .fee-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .fee-info i {
+      color: #69a87e;
+      cursor: help;
+    }
+
+    .logistics-tag {
+      color: #41845b;
+      background: #e4f2e7;
+      border: 1px solid #cfe5d4;
+      padding: 5px 7px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-total {
+      border-top: 1px solid #dceade;
+      padding-top: 17px;
+      margin-top: 3px;
+    }
+
+    .summary-total-label {
+      color: #536e5c;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .summary-total-value {
+      color: var(--green-dark);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      overflow-wrap: anywhere;
+    }
+
+    .summary-tax {
+      color: #7b9381;
+      font-size: 9px;
+      margin-top: 5px;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 13px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green-dark);
+      color: white;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .checkout-btn:hover {
+      background: #137044;
+      box-shadow: 0 4px 12px rgba(11, 81, 52, .18);
+      transform: translateY(-1px);
+    }
+
+    .pdf-btn {
+      width: 100%;
+      padding: 11px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #cbded0;
+      border-radius: 10px;
+      background: #eaf4ec;
+      color: #456b52;
+      font-size: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .pdf-btn:hover {
+      background: #dceede;
+      color: var(--green-dark);
+    }
+
+    .summary-security {
+      margin-top: 17px;
+      padding-top: 14px;
+      border-top: 1px solid #e1ece3;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #718878;
+      font-size: 9px;
+      line-height: 1.6;
+    }
+
+    .summary-security i {
+      color: #4c9c68;
+      font-size: 22px !important;
+      margin-top: 1px;
+    }
+
+    /* CARRINHO VAZIO */
+    .empty-cart {
+      padding: 45px 20px;
+      background: #f7fbf7;
+      border: 1px dashed #a9cbb0;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      width: 66px;
+      height: 66px;
+      border-radius: 17px;
+      background: #dceede;
+      color: #398557;
+      font-size: 22px;
+    }
+
+    .empty-icon i {
+      font-size: 34px !important;
+    }
+
+    .empty-cart h3 {
+      color: #234b32;
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 7px;
+    }
+
+    .empty-cart p {
+      color: #718878;
+      font-size: 11px;
+      line-height: 1.7;
+      max-width: 330px;
+      margin: 0 auto 18px;
+    }
+
+    /* ==========================================
+    8. FOOTER
+    ========================================== */
+    footer {
+      background: #c8ebba;
+      border-top: 1px solid rgba(14, 61, 42, 0.12);
+      padding: 36px 0 20px;
+    }
+
+    .foot-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 26px;
+    }
+
+    .foot-grid h4 {
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--green-deep-2);
+      margin: 0 0 12px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .foot-grid ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .foot-grid a {
+      font-size: 13px;
+      color: #2c4738;
+    }
+
+    .foot-grid a:hover {
+      color: var(--green-deep-2);
+      text-decoration: underline;
+    }
+
+    .foot-desc {
+      font-size: 13px;
+      color: #2c4738;
+      line-height: 1.6;
+      max-width: 280px;
+    }
+
+    .foot-bottom {
+      border-top: 1px solid rgba(14, 61, 42, 0.14);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: #4a5a51;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* NOTIFICAÇÃO */
+    #toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 35px);
+      padding: 13px 17px;
+      background: #e1f5e7;
+      border: 1px solid #a6d8b5;
+      border-radius: 12px;
+      color: #175631;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(15, 50, 25, .12);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: .3s;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #toast.error {
+      background: #fff0f0;
+      border-color: #f0c6c6;
+      color: #a72c2c;
+    }
+
+    /* RESPONSIVIDADE */
+    @media (max-width: 1100px) {
+      .cart-layout {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 15px;
+      }
+
+      .content,
+      .hero {
+        padding-left: 25px;
+        padding-right: 25px;
+      }
+
+      .product-image {
+        flex-basis: 120px;
+        width: 120px;
+        height: 135px;
+      }
+    }
+
+    @media (max-width: 850px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        position: static;
+      }
+
+      .summary-body {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 14px 16px 14px 68px;
+      }
+
+      .topbar-right {
+        gap: 7px;
+      }
+
+      .topbar-right .status {
+        font-size: 9px;
+        padding: 7px 9px;
+      }
+
+      .hero {
+        padding: 27px 18px 25px;
+      }
+
+      .hero h1 {
+        font-size: 29px;
+        letter-spacing: -1px;
+      }
+
+      .hero-description {
+        font-size: 12px;
+      }
+
+      .hero-company {
+        display: none;
+      }
+
+      .content {
+        padding: 24px 15px 35px;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+      }
+
+      .sort-control {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .sort-control select {
+        flex: 1;
+        max-width: 210px;
+      }
+
+      .toolbar {
+        padding: 12px;
+      }
+
+      .filter-list {
+        flex-wrap: nowrap;
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 3px;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+
+      .product-card {
+        gap: 11px;
+        padding: 10px;
+      }
+
+      .product-image {
+        flex: 0 0 100px;
+        width: 100px;
+        height: 125px;
+      }
+
+      .product-title {
+        font-size: 12px;
+      }
+
+      .product-meta {
+        font-size: 9px;
+        gap: 5px 9px;
+      }
+
+      .product-bottom {
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .quantity-label {
+        font-size: 8px;
+      }
+
+      .quantity-value {
+        font-size: 10px;
+      }
+
+      .total-price {
+        font-size: 14px;
+      }
+
+      .unit-price {
+        font-size: 8px;
+      }
+
+      .page-footer {
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .product-card {
+        flex-direction: column;
+      }
+
+      .product-image {
+        width: 100%;
+        height: 150px;
+        flex-basis: auto;
+      }
+
+      .product-info {
+        gap: 14px;
+      }
+
+      .product-bottom {
+        align-items: center;
+      }
+    }
+
+    *::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: #e4efe6;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: #a9c9b2;
+      border-radius: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background: #75aa87;
+    }
+  </style>
+</head>
+
+<body>
+ <!-- MENU LATERAL -->
+  <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
+    <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+
+  <aside class="app-sidebar" id="appSidebar">
+    <div>
+      <a href="home.html" class="brand-sidebar">
+        <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+        <span>Circularis</span>
+      </a>
+
+      <p class="sidebar-label">Menu principal</p>
+
+      <ul class="sidebar-menu">
+         <li></i><a href="home.html"><i class="fa-solid fa-house"></i> Início</a></li>
+
+        <li>
+          <a href="#" onclick="redirecionarPerfil(event)">
+            <i class="fa-solid fa-user"></i> Meu Perfil
+          </a>
+        </li>
+        <li><a href="rae.html"><i class="fa-solid fa-chart-line"></i> Indicadores Estratégicos</a></li>
+        <li class="active"><a href="carrinho.html"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</a></li>
+        <li>
+          <a href="feed.html">
+            <i class="fa-solid fa-building"></i> Empresas e Cooperativas
+          </a>
+        </li>
+      </ul>
+
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="login.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta</a>
+    </div>
+
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="hero-company">Economia circular • Mercado de resíduos</span>
+      </div>
+
+      <p class="hero-eyebrow">Mercado de resíduos</p>
+      <h1 id="cart-title">Meu Carrinho</h1>
+      <p class="hero-description">
+        Organize os lotes selecionados, confira os valores e acompanhe
+        suas solicitações de compra e logística reversa.
+      </p>
+
+      <div class="hero-actions">
+        <a href="home.html" class="btn-primary">
+          <i class="fa-solid fa-plus"></i>
+          Explorar materiais
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÁREA DE CONTEÚDO -->
+  <main class="content">
+    <div class="content-inner">
+      <div class="section-heading">
+        <div>
+          <h2>Lotes selecionados</h2>
+          <p>Revise os materiais adicionados antes de solicitar uma cotação.</p>
+        </div>
+
+        <label class="sort-control">
+          ORDENAR POR
+          <select id="sort-select" onchange="sortCart()">
+            <option value="recentes">Mais recentes</option>
+            <option value="maior_valor">Maior valor</option>
+            <option value="menor_valor">Menor valor</option>
+            <option value="volume">Maior quantidade</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- PESQUISA E FILTROS -->
+      <section class="toolbar">
+        <div class="filter-list">
+          <button class="category-btn active" data-category="todos" onclick="filterCategory('todos', this)">
+            <i class="fa-solid fa-border-all"></i>Todos
+          </button>
+          <button class="category-btn" data-category="Vidro" onclick="filterCategory('Vidro', this)">
+            <i class="fa-solid fa-wine-glass"></i>Vidro
+          </button>
+          <button class="category-btn" data-category="Plástico" onclick="filterCategory('Plástico', this)">
+            <i class="fa-solid fa-bottle-water"></i>Plástico
+          </button>
+          <button class="category-btn" data-category="Metal" onclick="filterCategory('Metal', this)">
+            <i class="fa-solid fa-cubes-stacked"></i>Metal
+          </button>
+          <button class="category-btn" data-category="Papel" onclick="filterCategory('Papel', this)">
+            <i class="fa-solid fa-box-archive"></i>Papel
+          </button>
+          <button class="category-btn" data-category="Madeira" onclick="filterCategory('Madeira', this)">
+            <i class="fa-solid fa-pallet"></i>Madeira
+          </button>
+          <button class="category-btn" data-category="Borracha" onclick="filterCategory('Borracha', this)">
+            <i class="fa-solid fa-droplet"></i>Borracha
+          </button>
+        </div>
+
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="search-input" placeholder="Buscar lote ou empresa..." oninput="applyFilters()">
+        </div>
+      </section>
+
+      <!-- PRODUTOS + RESUMO -->
+      <div class="cart-layout">
+        <section class="items-column">
+          <div class="items-caption">
+            <span>SEUS PRODUTOS</span>
+            <span id="items-caption-count"><strong>0</strong> lotes</span>
+          </div>
+
+          <div id="cart-items-container">
+            <!-- Cards carregados pela API -->
+          </div>
+        </section>
+
+        <!-- RESUMO -->
+        <aside class="summary-card">
+          <div class="summary-header">
+            <h3><i class="fa-solid fa-receipt"></i> Resumo do pedido</h3>
+            <span class="summary-count" id="summary-item-count">0 lotes</span>
+          </div>
+
+          <div class="summary-body">
+            <div class="summary-line">
+              <span>Subtotal dos lotes</span>
+              <strong id="summary-subtotal">R$ 0,00</strong>
+            </div>
+
+            <div class="summary-line">
+              <span class="fee-info">
+                Taxa da plataforma
+                <i class="fa-solid fa-circle-info" title="Taxa de rastreabilidade e certificado de destinação"></i>
+              </span>
+              <strong id="summary-fee">R$ 0,00</strong>
+            </div>
+
+            <div class="summary-line">
+              <span>Estimativa de logística</span>
+              <span class="logistics-tag">A calcular</span>
+            </div>
+
+            <div class="summary-total">
+              <div class="summary-total-label">Valor estimado total</div>
+              <div class="summary-total-value" id="summary-total">R$ 0,00</div>
+              <div class="summary-tax">Estimativa sujeita à confirmação da cotação.</div>
+            </div>
+
+            </div>
+
+            <div class="summary-security">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Solicitações sujeitas à confirmação comercial e de logística reversa.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite">
+    <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Notificação</span>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById("appSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+
+    function atualizarBotaoMenu(aberto) {
+      if (!hamburgerBtn) return;
+      hamburgerBtn.setAttribute("aria-expanded", String(aberto));
+      hamburgerBtn.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    }
+
+    function openSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.add("sidebar-open");
+        document.body.classList.remove("sidebar-collapsed");
+      } else {
+        document.body.classList.remove("sidebar-collapsed");
+        document.body.classList.remove("sidebar-open");
+      }
+      atualizarBotaoMenu(true);
+    }
+
+    function closeSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.remove("sidebar-open");
+      } else {
+        document.body.classList.add("sidebar-collapsed");
+        document.body.classList.remove("sidebar-open");
+      }
+      atualizarBotaoMenu(false);
+    }
+
+    function toggleSidebar() {
+      const mobile = window.innerWidth <= 768;
+      const aberto = mobile
+        ? document.body.classList.contains("sidebar-open")
+        : !document.body.classList.contains("sidebar-collapsed");
+      aberto ? closeSidebar() : openSidebar();
+    }
+
+    function redirecionarPerfil(event) {
+      if (event) event.preventDefault();
+
+      // Pega o valor exatamente como foi salvo
+      const tipoUsuario = localStorage.getItem('tipo_usuario');
+      console.log("Tipo de usuário encontrado no localStorage:", tipoUsuario);
+
+      // Valida se o tipo é corporativa
+      if (tipoUsuario === 'cooperativa') {
+        window.location.href = 'perfil-cooperativa.html';
+      } else if (tipoUsuario === 'industria') {
+        window.location.href = 'perfil.html';
+      } else {
+        // Se por algum motivo o tipo_usuario não estiver salvo no localStorage
+        console.warn("Tipo de usuário não identificado, redirecionando para perfil padrão.");
+        window.location.href = 'perfil.html';
+      }
+    
+    }
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) {
+        document.body.classList.remove("sidebar-open");
+        atualizarBotaoMenu(!document.body.classList.contains("sidebar-collapsed"));
+      } else {
+        document.body.classList.remove("sidebar-collapsed");
+        atualizarBotaoMenu(document.body.classList.contains("sidebar-open"));
+      }
+    });
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
+
+    document.querySelectorAll(".sidebar-menu a, .sidebar-footer a").forEach((link) => {
+      link.addEventListener("click", () => { if (window.innerWidth <= 768) closeSidebar(); });
+    });
+
+    atualizarBotaoMenu(
+      window.innerWidth <= 768
+        ? document.body.classList.contains("sidebar-open")
+        : !document.body.classList.contains("sidebar-collapsed")
+    );
+
+
+
+    // 1. DADOS E VARIÁVEIS GLOBAIS
+    let idusuario = localStorage.getItem("id_usu");
+    const usuarioLogado = JSON.parse(localStorage.getItem("usuarioCirculaRis") || "null");
+
+    if ((!idusuario || idusuario === "null" || idusuario === "undefined") && usuarioLogado && usuarioLogado.id) {
+      idusuario = usuarioLogado.id;
+    }
+
+    let cartItems = [];
+    let activeCategory = "todos";
+    let toastTimeout;
+
+    const categoryColors = {
+      "VIDRO": "background:#e8f5eb;color:#287445;border-color:#cce8d3",
+      "PLÁSTICO": "background:#eaf2fc;color:#376aab;border-color:#d3e4f8",
+      "METAL": "background:#fff4df;color:#95651c;border-color:#f2dfb9",
+      "PAPEL": "background:#fff0e5;color:#aa6735;border-color:#f3d9c5",
+      "MADEIRA": "background:#f8f0df;color:#94733a;border-color:#ebdfc3",
+      "BORRACHA": "background:#edf0ef;color:#586761;border-color:#dce2df"
+    };
+
+    // 2. FUNÇÕES AUXILIARES DE FORMATAÇÃO E TOAST
+    function normalizeText(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function formatMoney(value) {
+      return Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatarImagem(foto, categoria) {
+      const placeholder = `https://placehold.co/400x300/eaf5ed/0b5134?text=${encodeURIComponent(categoria || "Resíduo")}`;
+      if (!foto || foto === "NULL" || String(foto).trim() === "") return placeholder;
+      foto = String(foto).trim();
+      if (foto.startsWith("data:image/") || foto.startsWith("http://") || foto.startsWith("https://")) return foto;
+      if (!foto.includes(".") && foto.length > 50) return `data:image/jpeg;base64,${foto}`;
+      return placeholder;
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const messageEl = document.getElementById("toast-message");
+      const iconEl = document.getElementById("toast-icon");
+      if (!toast || !messageEl || !iconEl) return;
+
+      messageEl.textContent = message;
+      toast.classList.toggle("error", type === "error");
+      iconEl.className = type === "error" ? "fa-solid fa-triangle-exclamation" : "fa-solid fa-circle-check";
+      toast.classList.add("show");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.classList.remove("show"); }, 3500);
+    }
+
+    // 3. ATUALIZAÇÃO DO RESUMO E CONTADORES
+    function updateSummary() {
+      const subtotal = cartItems.reduce((sum, item) => sum + Number(item.orcamento || 0), 0);
+      const fee = subtotal > 0 ? subtotal * 0.025 : 0;
+      const total = subtotal + fee;
+
+      const subTotalEl = document.getElementById("summary-subtotal");
+      const feeEl = document.getElementById("summary-fee");
+      const totalEl = document.getElementById("summary-total");
+      const countEl = document.getElementById("summary-item-count");
+
+      if (subTotalEl) subTotalEl.textContent = formatMoney(subtotal);
+      if (feeEl) feeEl.textContent = formatMoney(fee);
+      if (totalEl) totalEl.textContent = formatMoney(total);
+
+      const count = cartItems.length;
+      if (countEl) countEl.textContent = `${count} ${count === 1 ? "lote" : "lotes"}`;
+    }
+
+    function updateCount() {
+      const count = cartItems.length;
+      const captionEl = document.getElementById("items-caption-count");
+      if (captionEl) {
+        captionEl.innerHTML = `<strong>${count}</strong> ${count === 1 ? "lote adicionado" : "lotes adicionados"}`;
+      }
+    }
+
+    // 4. ENVIO DA SOLICITAÇÃO INDIVIDUAL
+    async function solicitarProdutoIndividual(item) {
+      try {
+        let solicitacoesEnviadas = JSON.parse(localStorage.getItem("solicitacoesEnviadas")) || [];
+        if (!solicitacoesEnviadas.some(s => String(s.id) === String(item.id))) {
+          solicitacoesEnviadas.push(item);
+          localStorage.setItem("solicitacoesEnviadas", JSON.stringify(solicitacoesEnviadas));
+        }
+        showToast(`Solicitação enviada para ${item.titulo}!`, "success");
+      } catch (err) {
+        console.error("Erro ao solicitar item:", err);
+        showToast("Erro ao processar solicitação do produto.", "error");
+      }
+    }
+
+    // 5. CRIAÇÃO DOS CARDS
+    function createProductCard(item) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+      card.dataset.category = normalizeText(item.categoria);
+
+      const image = document.createElement("div");
+      image.className = "product-image";
+
+      const img = document.createElement("img");
+      img.src = item.imagem;
+      img.alt = item.titulo;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/400x300/eaf5ed/0b5134?text=${encodeURIComponent(item.categoria || "Resíduo")}`;
+      };
+
+      const badge = document.createElement("span");
+      badge.className = "category-badge";
+      badge.textContent = item.categoria;
+      badge.style.cssText = categoryColors[item.categoria] || "background:#e8f5eb;color:#287445;border-color:#cce8d3";
+
+      image.append(img, badge);
+
+      const info = document.createElement("div");
+      info.className = "product-info";
+
+      const top = document.createElement("div");
+      top.className = "product-top";
+
+      const details = document.createElement("div");
+      details.style.minWidth = "0";
+
+      const title = document.createElement("h3");
+      title.className = "product-title";
+      title.textContent = item.titulo;
+
+      const meta = document.createElement("div");
+      meta.className = "product-meta";
+
+      const company = document.createElement("span");
+      const companyIcon = document.createElement("i");
+      companyIcon.className = "fa-solid fa-building";
+      company.append(companyIcon, document.createTextNode(item.empresa));
+
+      const location = document.createElement("span");
+      const locationIcon = document.createElement("i");
+      locationIcon.className = "fa-solid fa-location-dot";
+      location.append(locationIcon, document.createTextNode(item.localizacao));
+
+      meta.append(company, location);
+      details.append(title, meta);
+
+      const remove = document.createElement("button");
+      remove.className = "remove-btn";
+      remove.type = "button";
+      remove.title = "Remover lote do carrinho";
+      remove.setAttribute("aria-label", "Remover " + item.titulo);
+      remove.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+      remove.addEventListener("click", () => removeItem(item.id));
+
+      top.append(details, remove);
+
+      const bottom = document.createElement("div");
+      bottom.className = "product-bottom";
+
+      const quantity = document.createElement("div");
+      quantity.className = "quantity-display";
+
+      const quantityLabel = document.createElement("span");
+      quantityLabel.className = "quantity-label";
+      quantityLabel.textContent = "Quantidade solicitada";
+
+      const quantityValue = document.createElement("span");
+      quantityValue.className = "quantity-value";
+      quantityValue.textContent = `${item.quantidade.toLocaleString("pt-BR")} ${item.unidade}`;
+
+      quantity.append(quantityLabel, quantityValue);
+
+      const price = document.createElement("div");
+      price.className = "price-display";
+
+      const unitPrice = document.createElement("div");
+      unitPrice.className = "unit-price";
+      unitPrice.textContent = `${formatMoney(item.precoUnitario)} / ${item.unidade}`;
+
+      const total = document.createElement("div");
+      total.className = "total-price";
+      total.textContent = formatMoney(item.orcamento);
+
+      price.append(unitPrice, total);
+
+      const btnSolicitar = document.createElement("button");
+      btnSolicitar.className = "btn-primary";
+      btnSolicitar.style.cssText = "padding: 6px 12px; font-size: 11px; margin-top: 8px;";
+      btnSolicitar.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Solicitar Cotação';
+      btnSolicitar.onclick = () => solicitarProdutoIndividual(item);
+
+      const actionGroup = document.createElement("div");
+      actionGroup.style.display = "flex";
+      actionGroup.style.flexDirection = "column";
+      actionGroup.style.alignItems = "flex-end";
+      actionGroup.append(price, btnSolicitar);
+
+      bottom.append(quantity, actionGroup);
+      info.append(top, bottom);
+      card.append(image, info);
+
+      return card;
+    }
+
+    // 6. DECLARAÇÃO DA FUNÇÃO RENDER CART (DEVE FICAR ANTES DE SER CHAMADA)
+    function renderCart() {
+      const container = document.getElementById("cart-items-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (cartItems.length === 0) {
+        container.innerHTML = `
+      <div class="empty-cart">
+        <div class="empty-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <h3>Seu carrinho está vazio</h3>
+        <p>Explore o mercado de resíduos e encontre materiais para adicionar à sua lista de solicitações.</p>
+        <a href="home.html" class="btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Explorar materiais</a>
+      </div>
+    `;
+        updateSummary();
+        updateCount();
+        return;
+      }
+
+      cartItems.forEach(item => {
+        container.appendChild(createProductCard(item));
+      });
+
+      applyFilters();
+      updateSummary();
+      updateCount();
+    }
+
+    // 7. FILTROS E PESQUISA
+    function applyFilters() {
+      const searchInput = document.getElementById("search-input");
+      const query = searchInput ? normalizeText(searchInput.value) : "";
+      const cards = document.querySelectorAll("#cart-items-container .product-card");
+
+      cards.forEach(card => {
+        const title = card.querySelector(".product-title")?.textContent || "";
+        const meta = card.querySelector(".product-meta")?.textContent || "";
+        const category = card.dataset.category || "";
+
+        const matchesCategory = activeCategory === "todos" || category === activeCategory;
+        const searchable = normalizeText(`${title} ${meta} ${category}`);
+        const matchesSearch = searchable.includes(query);
+
+        card.style.display = matchesCategory && matchesSearch ? "flex" : "none";
+      });
+    }
+
+    function filterCategory(category, button) {
+      activeCategory = normalizeText(category);
+      document.querySelectorAll(".category-btn").forEach(btn => btn.classList.remove("active"));
+      if (button) {
+        button.classList.add("active");
+      }
+      applyFilters();
+    }
+
+    function sortCart(shouldRender = true) {
+      const sortSelect = document.getElementById("sort-select");
+      if (!sortSelect) return;
+      const sortType = sortSelect.value;
+
+      if (sortType === "maior_valor") {
+        cartItems.sort((a, b) => b.precoUnitario - a.precoUnitario);
+      } else if (sortType === "menor_valor") {
+        cartItems.sort((a, b) => a.precoUnitario - b.precoUnitario);
+      } else if (sortType === "volume") {
+        cartItems.sort((a, b) => b.quantidade - a.quantidade);
+      }
+
+      if (shouldRender) renderCart();
+    }
+
+    async function removeItem(idSolicitacao) {
+      try {
+        const response = await fetch(`/api/carrinho/${encodeURIComponent(idSolicitacao)}`, { method: "DELETE" });
+        if (!response.ok) throw new Error("Erro ao remover item no servidor");
+
+        cartItems = cartItems.filter(item => String(item.id) !== String(idSolicitacao));
+        renderCart();
+        showToast("Lote removido do carrinho!", "success");
+      } catch (error) {
+        console.error("Erro ao remover item:", error);
+        showToast("Não foi possível excluir o lote.", "error");
+      }
+    }
+
+    // 8. BUSCA DOS ITENS DA API (CHAMA O renderCart())
+    async function fetchCartItems() {
+      if (!idusuario || idusuario === "null" || idusuario === "undefined") {
+        showToast("Usuário não identificado. Faça login.", "error");
+        renderCart();
+        return;
+      }
+
+      const titleEl = document.getElementById("cart-title");
+      if (usuarioLogado && usuarioLogado.nome && titleEl) {
+        titleEl.textContent = `Carrinho de ${usuarioLogado.nome}`;
+      }
+
+      try {
+        const response = await fetch(`/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
+        if (!response.ok) throw new Error("Erro ao buscar itens do carrinho");
+
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Formato de dados inválido");
+
+        cartItems = data.map(item => {
+          const qtd = parseFloat(item.quant_solicitacao || item.peso_solicitacao || 1);
+          const orcamento = parseFloat(item.orcamento || 0);
+          const categoria = (item.categoria || "RESÍDUO").toUpperCase().trim();
+
+          return {
+            id: item.id_solicitacao,
+            id_prodvenda: item.id_prodvenda,
+            categoria,
+            titulo: item.titulo || "Lote Industrial",
+            empresa: item.empresa || "Empresa Parceira",
+            localizacao: item.localizacao || "Não informada",
+            imagem: formatarImagem(item.foto || item.imagem, categoria),
+            quantidade: qtd,
+            unidade: item.peso_solicitacao ? "Kg" : "Unid",
+            precoUnitario: qtd > 0 ? orcamento / qtd : 0,
+            orcamento
+          };
+        });
+
+        sortCart(false);
+        renderCart();
+      } catch (err) {
+        console.error("Erro ao carregar carrinho:", err);
+        showToast("Falha ao carregar os itens do carrinho.", "error");
+        renderCart();
+      }
+    }
+
+    // 9. EVENTO DE INICIALIZAÇÃO
+    window.addEventListener("DOMContentLoaded", fetchCartItems);
+  </script>
+</body>
+
+</html>

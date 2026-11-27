@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CirculaRis - Anunciar Lote</title>
+    <script>
+        // Verificação imediata no carregamento do HTML
+        const idUsuario = localStorage.getItem("id_usu");
+
+        if (!idUsuario || idUsuario === "null" || idUsuario === "undefined") {
+            alert("Você precisa estar logado para acessar esta página.");
+            window.location.href = "login.html";
+        } else {
+            console.log("Utilizador autenticado com sucesso no HTML! ID:", idUsuario);
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css">
+
+      <link rel="icon" type="image/png" href="img/circularis.png" />
+
+
+    <style>
+        :root {
+            --forest: #0b5134;
+            --forest-mid: #123827;
+            --leaf: #52b788;
+            --sage: #c9e6d4;
+            --panel: #f1f7f2;
+            --line: #c8ddce;
+            --text: #173b29;
+            --muted: #526e5c;
+            --field: #ffffff;
+        }
+
+        /* ===== LAYOUT PRINCIPAL (mais enxuto) ===== */
+        .page-layout {
+            width: min(1080px, calc(100% - 32px));
+            margin: 22px auto 48px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .intro-panel {
+            padding: 18px 22px;
+            background: #edf6ef;
+            color: var(--text);
+            border: 1px solid #c9dfcf;
+            border-left: 4px solid var(--leaf);
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .10);
+        }
+
+        .welcome-title {
+            color: var(--forest-mid);
+            margin: 0 0 4px;
+            font-size: clamp(20px, 2vw, 24px);
+            letter-spacing: -.4px;
+        }
+
+        .welcome-title span {
+            color: #0b7046;
+        }
+
+        .form-subtitle {
+            color: var(--muted);
+            max-width: 640px;
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+
+        /* ===== GRID DO FORMULÁRIO ===== */
+        #formAnuncio {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: 1fr;
+        }
+
+        /* 2 colunas a partir de 860px */
+        @media (min-width: 860px) {
+            #formAnuncio {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+            }
+
+            /* Cards "wide" ocupam as 2 colunas */
+            .form-section--wide {
+                grid-column: 1 / -1;
+            }
+
+            /* Botões ocupam as 2 colunas */
+            .form-actions {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* ===== CARDS DE SEÇÃO (mais compactos) ===== */
+        .form-section {
+            min-width: 0;
+            padding: 16px 18px 14px;
+            background: #f7faf7;
+            color: var(--text);
+            border: 1px solid #d4e4d8;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .form-section:hover {
+            border-color: #9ac9aa;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .10);
+        }
+
+        .section-heading {
+            color: #17452e;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 14px;
+            font-size: 14.5px;
+            font-weight: 650;
+        }
+
+        .section-number {
+            display: grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            flex: 0 0 26px;
+            border-radius: 7px;
+            color: #fff;
+            background: var(--forest);
+            font-size: 10.5px;
+            font-weight: 750;
+        }
+
+        .form-group {
+            min-width: 0;
+            margin-bottom: 12px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 4px;
+        }
+
+        /* rows internos: 2 colunas a partir de 620px */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 620px) {
+            .form-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-family: 'Inter', sans-serif;
+            color: #355c44;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            width: 100%;
+            min-width: 0;
+            min-height: 40px;
+            padding: 9px 12px;
+            border: 1px solid #c7dace;
+            border-radius: 8px;
+            background: var(--field);
+            color: var(--text);
+            font: 13.5px 'Inter', sans-serif;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .form-control::placeholder {
+            color: #819789;
+            opacity: 1;
+        }
+
+        .form-control:hover {
+            border-color: #7bb893;
+        }
+
+        .form-control:focus {
+            border-color: #0b7046;
+            box-shadow: 0 0 0 3px rgba(82, 183, 136, .18);
+        }
+
+        .form-control[readonly] {
+            opacity: .85;
+            cursor: default;
+        }
+
+        /* ===== MENU LATERAL ===== */
+        .app-sidebar {
+            width: 256px;
+            background: #081a11;
+            border-right: 1px solid rgba(255, 255, 255, .08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1000;
+            transition: transform .28s ease;
+            transform: translateX(-100%);
+        }
+
+        body.sidebar-open .app-sidebar,
+        .app-sidebar.open {
+            transform: translateX(0) !important;
+        }
+
+        @media (min-width: 769px) {
+            .app-sidebar {
+                transform: translateX(0);
+            }
+
+            body.sidebar-collapsed .app-sidebar {
+                transform: translateX(-100%);
+            }
+
+            body.sidebar-collapsed .hamburger-btn {
+                left: 20px;
+            }
+
+            body:not(.sidebar-collapsed) .hamburger-btn {
+                left: 276px;
+            }
+
+            body.sidebar-collapsed .sidebar-overlay {
+                display: none !important;
+            }
+        }
+
+        .brand-sidebar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 0 8px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, .09);
+        }
+
+        .brand-sidebar img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+        }
+
+        .sidebar-label {
+            margin: 26px 12px 10px;
+            color: #789b85;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 14px;
+            color: #a3c4b0;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .sidebar-menu a i {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu li.active a {
+            background: rgba(82, 183, 136, .13);
+            color: #65d69b;
+        }
+
+        .sidebar-menu li.active a {
+            font-weight: 700;
+            box-shadow: inset 3px 0 #52b788;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255, 255, 255, .09);
+            padding-top: 16px;
+        }
+
+        .sidebar-footer a {
+            color: #e59b9b;
+            text-decoration: none;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer a:hover {
+            background: rgba(255, 100, 100, .08);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: rgba(5, 25, 15, .6);
+        }
+
+        .hamburger-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1200;
+            width: 42px;
+            height: 42px;
+            background: #081a11;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: left 0.28s ease, background 0.2s;
+        }
+
+        .hamburger-btn:hover {
+            background: #0e2a1b;
+        }
+
+        .hamburger-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke: #ffffff;
+        }
+
+        .hamburger-btn .icon-close {
+            display: none;
+        }
+
+        body.sidebar-open .hamburger-btn .icon-open {
+            display: none;
+        }
+
+        body.sidebar-open .hamburger-btn .icon-close {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger-btn {
+                left: 16px;
+                top: 16px;
+            }
+
+            body.sidebar-open .hamburger-btn {
+                left: 200px;
+            }
+
+            .app-sidebar {
+                width: 240px;
+                box-sizing: border-box;
+            }
+        }
+
+        body.sidebar-open .sidebar-overlay,
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        input[type=file].form-control {
+            padding: 6px;
+            background: var(--field);
+            color: var(--muted);
+        }
+
+        input[type=file]::file-selector-button {
+            margin-right: 10px;
+            padding: 7px 11px;
+            border: 1px solid #c7dace;
+            border-radius: 7px;
+            background: #e5f2e9;
+            color: #17452e;
+            font: 600 12px 'Inter', sans-serif;
+            cursor: pointer;
+        }
+
+        input[type=file]::file-selector-button:hover {
+            background: #0b5134;
+            color: #fff;
+        }
+
+        .form-group>div[style*="display: flex"] {
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px !important;
+        }
+
+        .form-group>div[style*="display: flex"] .form-control {
+            flex: 1 1 0;
+        }
+
+        .camera-btn,
+        .btn-primary,
+        .btn-cancel {
+            min-height: 38px;
+            border-radius: 8px;
+            font: 600 13px 'Inter', sans-serif;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background .2s ease, border-color .2s ease;
+        }
+
+        .camera-btn {
+            margin-top: 8px;
+            padding: 9px 12px;
+            border: 1px solid rgba(82, 183, 136, .32);
+            background: var(--forest);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .camera-btn:hover {
+            background: #12613f;
+        }
+
+        .camera-btn-secondary {
+            background: #153b28;
+            color: #cfe8d7;
+            border-color: #315b40;
+        }
+
+        .camera-btn-secondary:hover {
+            background: #1b4b32;
+            color: #fff;
+        }
+
+        #previewFoto,
+        #webcam {
+            width: 100%;
+            max-width: 320px;
+            max-height: 220px;
+            object-fit: contain;
+            border: 1px solid #c7dace;
+            border-radius: 9px;
+            margin-top: 12px;
+            padding: 4px;
+            background: #fff;
+        }
+
+        #statusIA {
+            margin: 10px 0 12px;
+            padding: 9px 11px;
+            border-radius: 8px;
+            border: 1px solid #cfe0d3;
+            background: #e7f3ea;
+            color: #355c44;
+            font: 600 12px 'Inter', sans-serif;
+            line-height: 1.45;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 4px 2px 0;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            border: 1px solid var(--forest);
+            background: var(--forest);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #12613f;
+        }
+
+        .btn-cancel {
+            padding: 9px 16px;
+            border: 1px solid #bdd3c3;
+            background: #fff;
+            color: #28563b;
+            text-decoration: none;
+        }
+
+        .btn-cancel:hover {
+            border-color: var(--leaf);
+            background: #edf6ef;
+        }
+
+        /* ===== POP-UP / MODAL PERSONALIZADO DE LOTE ===== */
+        .lote-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(5, 22, 14, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+
+        .lote-modal-overlay.is-open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lote-modal-card {
+            width: min(460px, 100%);
+            background: #f7faf7;
+            color: var(--text);
+            border: 1px solid #c7dace;
+            border-top: 4px solid var(--forest);
+            border-radius: 14px;
+            padding: 24px 22px 20px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+            transform: translateY(10px) scale(0.98);
+            transition: transform 0.22s ease;
+        }
+
+        .lote-modal-overlay.is-open .lote-modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .lote-modal-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .lote-modal-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            background: #e1f3e8;
+            color: #0b7046;
+            border: 1px solid #b5dec4;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+            flex: 0 0 44px;
+        }
+
+        .lote-modal-icon.is-warning {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fcd34d;
+        }
+
+        .lote-modal-kicker {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #4a725a;
+            margin-bottom: 3px;
+        }
+
+        .lote-modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--forest-mid);
+            margin: 0;
+            line-height: 1.25;
+        }
+
+        .lote-modal-message {
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: var(--muted);
+            margin: 0 0 16px;
+        }
+
+        .lote-modal-summary {
+            background: #edf6ef;
+            border: 1px solid #cfe2d4;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            display: grid;
+            gap: 7px;
+            font-size: 12.5px;
+        }
+
+        .lote-modal-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .lote-modal-summary-label {
+            font-weight: 700;
+            color: #2f573e;
+        }
+
+        .lote-modal-summary-val {
+            font-weight: 600;
+            color: var(--text);
+            text-align: right;
+        }
+
+        .lote-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .lote-modal-btn-secondary,
+        .lote-modal-btn-primary {
+            min-height: 38px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font: 600 13px 'Inter', sans-serif;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .lote-modal-btn-secondary {
+            background: #ffffff;
+            color: #28563b;
+            border: 1px solid #bdd3c3;
+        }
+
+        .lote-modal-btn-secondary:hover {
+            background: #edf6ef;
+            border-color: var(--leaf);
+        }
+
+        .lote-modal-btn-primary {
+            background: var(--forest);
+            color: #ffffff;
+            border: 1px solid var(--forest);
+        }
+
+        .lote-modal-btn-primary:hover {
+            background: #12613f;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid rgba(82, 183, 136, .65);
+            outline-offset: 2px;
+        }
+
+        @media(max-width:680px) {
+            .page-layout {
+                width: calc(100% - 20px);
+                margin: 16px auto 32px;
+                gap: 10px;
+            }
+
+            .intro-panel {
+                padding: 15px 16px;
+                border-radius: 10px;
+            }
+
+            .form-section {
+                padding: 14px 14px 12px;
+                border-radius: 10px;
+            }
+
+            .section-heading {
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn-primary,
+            .btn-cancel,
+            .lote-modal-btn-primary,
+            .lote-modal-btn-secondary {
+                width: 100%;
+            }
+
+            .camera-btn {
+                flex: 1 1 100%;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
+        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+    </button>
+
+    <aside class="app-sidebar" id="appSidebar">
+        <div>
+            <a href="home.html" class="brand-sidebar">
+                <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+                <span>Circularis</span>
+            </a>
+            <p class="sidebar-label">Menu principal</p>
+            <ul class="sidebar-menu">
+                <li><a href="home.html"><i class="fa-solid fa-house"></i> Início</a></li>
+
+                <!-- Link dinâmico do perfil -->
+                <li>
+                    <a href="#" onclick="redirecionarPerfil(event)">
+                        <i class="fa-solid fa-user"></i> Meu Perfil
+                    </a>
+                </li>
+
+                <li><a href="rae.html"><i class="fa-solid fa-chart-line"></i> Indicadores Estratégicos</a></li>
+                <li><a href="carrinho.html"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</a></li>
+                <li>
+                    <a href="feed.html">
+                        <i class="fa-solid fa-building"></i> Empresas e Cooperativas
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <a href="login.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta</a>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="topbar">
+        <div class="wrap">
+            <div class="tag">
+                <span><span class="status-dot"></span>PLATAFORMA ATIVA</span>
+                <span>ÁREA DO VENDEDOR</span>
+            </div>
+            <div class="tag">
+                <a href="home.html" style="color: inherit; text-decoration: none;">← VOLTAR AO INÍCIO</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="hero" style="padding-bottom: 20px;">
+        <div class="wrap hero-inner">
+            <div class="brand-row">
+                <a href="home.html" class="brand">
+                    <div class="brand-mark">
+                        <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+                    </div>
+                    <div>
+                        <div class="brand-name">Circularis</div>
+                        <div class="brand-sub">Bolsa Industrial</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-layout">
+        <section class="intro-panel">
+            <h1 class="welcome-title">Olá, <span id="nome_emp"></span>!</h1>
+            <p class="form-subtitle">Pronto para compartilhar seu produto? Preencha os dados do resíduo para
+                disponibilizá-lo na rede Circularis.</p>
+        </section>
+
+        <form id="formAnuncio">
+            <!-- 01 + 05 lado a lado (curtas) -->
+            <section class="form-section">
+                <h2 class="section-heading"><span class="section-number">01</span> Identificação do lote</h2>
+                <div class="form-group">
+                    <label for="nomeLote">Título do Lote / Material *</label>
+                    <input type="text" id="nomeLote" class="form-control"
+                        placeholder="Ex: Garrafas PET Pós-Consumo Prensadas" required>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2 class="section-heading"><span class="section-number">02</span> Localização</h2>
+                <div class="form-group">
+                    <label for="localizacao">Localização do Lote *</label>
+                    <input type="text" id="localizacao" class="form-control" name="localizacao" readonly
+                        placeholder="Carregando sua localização...">
+                </div>
+            </section>
+
+            <!-- 02 foto/IA: wide (ocupa as 2 colunas) -->
+            <section class="form-section form-section--wide">
+                <h2 class="section-heading"><span class="section-number">03</span> Foto e classificação por IA</h2>
+                <div class="form-group">
+                    <label for="imgFile">Foto do Lote / Resíduo *</label>
+                    <input type="file" id="imgFile" class="form-control" accept="image/*" capture="environment" 
+                        onchange="processarArquivoFoto(event)">
+
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <button type="button" class="camera-btn" onclick="abrirCamera()">📷 Tirar Foto com
+                            Câmera</button>
+                        <button type="button" id="btnCapturar" class="camera-btn camera-btn-secondary"
+                            onclick="tirarFoto()" style="display: none;">⚪ Capturar Foto</button>
+                    </div>
+
+                    <video id="webcam" autoplay playsinline style="display: none;"></video>
+                    <canvas id="canvasCamera" style="display: none;"></canvas>
+
+                    <img id="previewFoto" alt="Pré-visualização do Resíduo"
+                        style="display: none; max-width: 100%; height: auto; margin-top: 10px; border-radius: 8px;">
+
+                    <p id="statusIA">Aguardando carregamento da IA...</p>
+                </div>
+            </section>
+
+            <!-- 03 Características -->
+            <section class="form-section">
+                <h2 class="section-heading"><span class="section-number">04</span> Características do material</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoriaSelect">Categoria *</label>
+                        <select id="categoriaSelect" class="form-control" required>
+                            <option value="" disabled selected>Selecione</option>
+                            <option value="Plástico">Plástico</option>
+                            <option value="Papelão">Papelão</option>
+                            <option value="Vidro">Vidro</option>
+                            <option value="Papel">Papel</option>
+                            <option value="Madeira">Madeira</option>
+                            <option value="Borracha">Borracha</option>
+                            <option value="Metal">Metal</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="frequenciaSelect">Frequência *</label>
+                        <select id="frequenciaSelect" class="form-control" required>
+                            <option value="" disabled selected>Selecione</option>
+                            <option value="Pontual">Lote Único (Pontual)</option>
+                            <option value="Diario">Diário</option>
+                            <option value="Semanal">Semanal</option>
+                            <option value="Quinzenal">Quinzenal</option>
+                            <option value="Mensal">Mensal</option>
+                            <option value="Anual">Anual</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantidadeInput">Quantidade (Un.) *</label>
+                        <input type="number" step="1" min="0" id="quantidadeInput" class="form-control"
+                            placeholder="Ex: 10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pesoInput">Peso Total *</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="number" step="0.01" min="0" id="pesoInput" class="form-control"
+                                placeholder="Ex: 50.5" style="flex: 2;" required>
+                            <select id="unidadeMedidaSelect" class="form-control" style="flex: 1;" required>
+                                <option value="kg">kg</option>
+                                <option value="g">g</option>
+                                <option value="t">t</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 04 Valores -->
+            <section class="form-section">
+                <h2 class="section-heading"><span class="section-number">05</span> Valores e negociação</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precoInput">Valor Estimado (R$) *</label>
+                        <input type="number" step="0.01" id="precoInput" class="form-control" placeholder="0.00"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="abertoNegociacaoSelect">Aberto a Negociação? *</label>
+                        <select id="abertoNegociacaoSelect" class="form-control" required>
+                            <option value="true" selected>Sim (Aberto a propostas)</option>
+                            <option value="false">Não (Valor Fixo)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BOTÕES -->
+            <div class="form-actions">
+                <a href="home.html" class="btn-cancel">Cancelar</a>
+                <button type="submit" class="btn-primary">Publicar Lote</button>
+            </div>
+        </form>
+    </main>
+
+    <!-- POP-UP PERSONALIZADO DE LOTE CADASTRADO -->
+    <div class="lote-modal-overlay" id="loteModalOverlay" role="dialog" aria-modal="true"
+        aria-labelledby="loteModalTitle" aria-describedby="loteModalMessage">
+        <div class="lote-modal-card">
+            <div class="lote-modal-header">
+                <div class="lote-modal-icon" id="loteModalIcon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <div class="lote-modal-kicker" id="loteModalKicker">BOLSA INDUSTRIAL • CIRCULARIS</div>
+                    <h2 class="lote-modal-title" id="loteModalTitle">Lote cadastrado com sucesso!</h2>
+                </div>
+            </div>
+
+            <p class="lote-modal-message" id="loteModalMessage">
+                Seu lote já está disponível na rede Circularis para empresas e cooperativas interessadas.
+            </p>
+
+            <div class="lote-modal-summary" id="loteModalSummary"></div>
+
+            <div class="lote-modal-actions">
+                <button type="button" class="lote-modal-btn-secondary" id="loteModalSecondaryBtn"
+                    onclick="fecharPopupLote()">
+                    Anunciar outro lote
+                </button>
+                <button type="button" class="lote-modal-btn-primary" id="loteModalPrimaryBtn"
+                    onclick="confirmarPopupLote()">
+                    Ir para o Início
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById("appSidebar");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+        const hamburgerBtn = document.getElementById("hamburgerBtn");
+
+        function atualizarBotaoMenu(aberto) {
+            if (!hamburgerBtn) return;
+            hamburgerBtn.setAttribute("aria-expanded", String(aberto));
+            hamburgerBtn.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+        }
+
+        function openSidebar() {
+            if (window.innerWidth <= 768) {
+                document.body.classList.add("sidebar-open");
+                document.body.classList.remove("sidebar-collapsed");
+            } else {
+                document.body.classList.remove("sidebar-collapsed");
+                document.body.classList.remove("sidebar-open");
+            }
+            atualizarBotaoMenu(true);
+        }
+
+        function closeSidebar() {
+            if (window.innerWidth <= 768) {
+                document.body.classList.remove("sidebar-open");
+            } else {
+                document.body.classList.add("sidebar-collapsed");
+                document.body.classList.remove("sidebar-open");
+            }
+            atualizarBotaoMenu(false);
+        }
+
+        function toggleSidebar() {
+            const mobile = window.innerWidth <= 768;
+            const aberto = mobile
+                ? document.body.classList.contains("sidebar-open")
+                : !document.body.classList.contains("sidebar-collapsed");
+            aberto ? closeSidebar() : openSidebar();
+        }
+
+        function redirecionarPerfil(event) {
+            if (event) event.preventDefault();
+            const tipoUsuario = localStorage.getItem('tipo_usuario');
+            console.log("Tipo de usuário encontrado no localStorage:", tipoUsuario);
+            window.location.href = 'perfil.html';
+        }
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 768) {
+                document.body.classList.remove("sidebar-open");
+                atualizarBotaoMenu(!document.body.classList.contains("sidebar-collapsed"));
+            } else {
+                document.body.classList.remove("sidebar-collapsed");
+                atualizarBotaoMenu(document.body.classList.contains("sidebar-open"));
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                if (document.getElementById("loteModalOverlay")?.classList.contains("is-open")) {
+                    fecharPopupLote();
+                } else {
+                    closeSidebar();
+                }
+            }
+        });
+
+        document.querySelectorAll(".sidebar-menu a, .sidebar-footer a").forEach((link) => {
+            link.addEventListener("click", () => { if (window.innerWidth <= 768) closeSidebar(); });
+        });
+
+        atualizarBotaoMenu(
+            window.innerWidth <= 768
+                ? document.body.classList.contains("sidebar-open")
+                : !document.body.classList.contains("sidebar-collapsed")
+        );
+
+        /* ===== CONTROLE DO POP-UP PERSONALIZADO ===== */
+        let acaoPrimariaPopup = null;
+
+        function mostrarPopupLote({
+            titulo = "Lote cadastrado com sucesso!",
+            mensagem = "Seu lote já foi publicado e está visível na rede Circularis.",
+            tipo = "success", // "success" | "warning"
+            detalhes = null,
+            textoBotaoPrimario = "Ir para o Início",
+            textoBotaoSecundario = "Anunciar outro lote",
+            mostrarSecundario = true,
+            redirectUrl = null,
+            onConfirm = null,
+            resetarFormulario = false
+        } = {}) {
+            const overlay = document.getElementById("loteModalOverlay");
+            const iconBox = document.getElementById("loteModalIcon");
+            const kickerEl = document.getElementById("loteModalKicker");
+            const titleEl = document.getElementById("loteModalTitle");
+            const msgEl = document.getElementById("loteModalMessage");
+            const summaryEl = document.getElementById("loteModalSummary");
+            const primaryBtn = document.getElementById("loteModalPrimaryBtn");
+            const secondaryBtn = document.getElementById("loteModalSecondaryBtn");
+
+            if (!overlay) return;
+
+            const nomeLote = detalhes?.titulo ?? document.getElementById("nomeLote")?.value?.trim();
+            const categoria = detalhes?.categoria ?? document.getElementById("categoriaSelect")?.value;
+            const quantidade = detalhes?.quantidade ?? document.getElementById("quantidadeInput")?.value;
+            const peso = detalhes?.peso ?? document.getElementById("pesoInput")?.value;
+            const unidade = detalhes?.unidade ?? document.getElementById("unidadeMedidaSelect")?.value ?? "kg";
+            const preco = detalhes?.preco ?? document.getElementById("precoInput")?.value;
+
+            const linhas = [];
+            if (nomeLote) linhas.push(["Lote", nomeLote]);
+            if (categoria) linhas.push(["Categoria", categoria]);
+            if (quantidade || peso) {
+                const parteQtd = quantidade ? `${quantidade} un.` : "";
+                const partePeso = peso ? `${peso} ${unidade}` : "";
+                linhas.push(["Volume", [parteQtd, partePeso].filter(Boolean).join(" • ")]);
+            }
+            if (preco !== undefined && preco !== "") {
+                const numPreco = Number(preco);
+                const valorFormatado = Number.isFinite(numPreco)
+                    ? numPreco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+                    : `R$ ${preco}`;
+                linhas.push(["Valor estimado", valorFormatado]);
+            }
+
+            if (linhas.length > 0 && tipo === "success") {
+                summaryEl.style.display = "grid";
+                summaryEl.innerHTML = linhas
+                    .map(
+                        ([rotulo, valor]) => `
+                        <div class="lote-modal-summary-row">
+                            <span class="lote-modal-summary-label">${rotulo}:</span>
+                            <span class="lote-modal-summary-val">${valor}</span>
+                        </div>`
+                    )
+                    .join("");
+            } else {
+                summaryEl.style.display = "none";
+                summaryEl.innerHTML = "";
+            }
+
+            if (tipo === "warning") {
+                iconBox.classList.add("is-warning");
+                iconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                kickerEl.textContent = "AVISO • CIRCULARIS";
+            } else {
+                iconBox.classList.remove("is-warning");
+                iconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                kickerEl.textContent = "LOTE PUBLICADO • CIRCULARIS";
+            }
+
+            titleEl.textContent = titulo;
+            msgEl.textContent = mensagem;
+            primaryBtn.textContent = textoBotaoPrimario;
+            secondaryBtn.textContent = textoBotaoSecundario;
+            secondaryBtn.style.display = mostrarSecundario ? "inline-flex" : "none";
+
+            acaoPrimariaPopup = () => {
+                if (resetarFormulario) {
+                    document.getElementById("formAnuncio")?.reset();
+                    const preview = document.getElementById("previewFoto");
+                    if (preview) {
+                        preview.src = "";
+                        preview.style.display = "none";
+                    }
+                }
+                fecharPopupLote();
+                if (typeof onConfirm === "function") onConfirm();
+                if (redirectUrl) window.location.href = redirectUrl;
+            };
+
+            overlay.classList.add("is-open");
+            primaryBtn.focus();
+        }
+
+        function fecharPopupLote() {
+            const overlay = document.getElementById("loteModalOverlay");
+            if (!overlay) return;
+            overlay.classList.remove("is-open");
+            acaoPrimariaPopup = null;
+        }
+
+        function confirmarPopupLote() {
+            if (typeof acaoPrimariaPopup === "function") {
+                acaoPrimariaPopup();
+            } else {
+                fecharPopupLote();
+            }
+        }
+
+        document.getElementById("loteModalOverlay")?.addEventListener("click", (e) => {
+            if (e.target.id === "loteModalOverlay") {
+                fecharPopupLote();
+            }
+        });
+
+        // Intercepta mensagens padrão de cadastro de lote caso o cadprodbd.js use alert()
+        const alertNativo = window.alert.bind(window);
+        window.alert = function (msg) {
+            const texto = String(msg ?? "");
+            const ehMensagemDeLote = /lote|anúncio|anuncio|cadastrad|publicad|resíduo|residuo/i.test(texto);
+            if (ehMensagemDeLote) {
+                const ehErro = /erro|falha|inválid|invalido|preencha|obrigatór|obrigator/i.test(texto);
+                mostrarPopupLote({
+                    tipo: ehErro ? "warning" : "success",
+                    titulo: ehErro ? "Atenção ao cadastrar lote" : "Lote cadastrado com sucesso!",
+                    mensagem: texto,
+                    mostrarSecundario: !ehErro,
+                    textoBotaoPrimario: ehErro ? "Entendi" : "Ir para o Início",
+                    redirectUrl: ehErro ? null : "home.html",
+                    resetarFormulario: !ehErro
+                });
+                return;
+            }
+            alertNativo(msg);
+        };
+    </script>
+
+    <script src="js/cadprodbd.js"></script>
+    <script src="js/authGuard.js"></script>
+</body>
+
+</html>

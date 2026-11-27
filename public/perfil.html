@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil - Ciclos Resíduos</title>
+  <link rel="stylesheet" href="css/perfil.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="img/circularis.png" />
+
+
+  <style>
+    .info-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 34, 23, 0.82);
+      backdrop-filter: blur(5px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .info-popup-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .info-popup-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      color: #14201b;
+      border-radius: 20px;
+      padding: 26px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(7, 34, 23, 0.45);
+      border: 1px solid rgba(10, 46, 32, 0.14);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+
+    .info-popup-overlay.is-open .info-popup-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .info-popup-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: none;
+      background: #f1f5f9;
+      color: #072217;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .info-popup-close:hover {
+      background: #e2e8f0;
+    }
+
+    .info-popup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .info-popup-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #072217;
+      margin-top: 12px;
+    }
+
+    .info-popup-desc {
+      font-size: 0.9rem;
+      color: #2d4a3e;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .info-popup-summary {
+      margin-top: 16px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #16a34a;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-popup-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.84rem;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(22, 101, 52, 0.2);
+    }
+
+    .info-popup-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .info-popup-label {
+      font-weight: 700;
+      color: #2d4a3e;
+      flex-shrink: 0;
+    }
+
+    .info-popup-value {
+      font-weight: 700;
+      color: #072217;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .info-popup-actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .info-popup-btn {
+      width: 100%;
+      background: #0a2e20;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .info-popup-btn:hover {
+      background: #072217;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MENU LATERAL -->
+  <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
+    <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+
+  <aside class="app-sidebar" id="appSidebar">
+    <div>
+      <a href="home.html" class="brand-sidebar">
+        <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+        <span>Circularis</span>
+      </a>
+
+      <p class="sidebar-label">Menu principal</p>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a href="home.html">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3.2L3 10.6V20a1 1 0 0 0 1 1h5.5v-6.5h5V21H20a1 1 0 0 0 1-1v-9.4L12 3.2z" />
+            </svg>
+            <span>Início</span>
+          </a>
+        </li>
+
+        <li class="active">
+          <a href="#" onclick="redirecionarPerfil(event)">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+            </svg>
+            <span>Meu Perfil</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="rae.html">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M7 15l4-4 3 3 6-7" />
+            </svg>
+            <span>Indicadores Estratégicos</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="carrinho.html">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.2 14.8l.1-.2.9-1.6h7.5c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20.6 5H6.2L5.27 3H2v2h2l3.6 7.59-1.35 2.44A2 2 0 0 0 8 17h12v-2H8.4a.4.4 0 0 1-.36-.2z" />
+            </svg>
+            <span>Meu Carrinho</span>
+          </a>
+        </li>
+
+        <li>
+          <a href="feed.html">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M4 3a1 1 0 0 0-1 1v17h18v-2h-1V4a1 1 0 0 0-1-1H4zm3 3h2v2H7V6zm4 0h2v2h-2V6zm4 0h2v2h-2V6zM7 10h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2zM7 14h2v2H7v-2zm4 0h2v2h-2v-2zm4 0h2v2h-2v-2z" />
+            </svg>
+            <span>Empresas e Cooperativas</span>
+          </a>
+        </li>
+      </ul>
+
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="login.html">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Sair da Conta</span>
+      </a>
+    </div>
+
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="app-main">
+    <!-- HERO QUADRICULADO -->
+    <header class="perfil-hero">
+      <div class="perfil-hero-toprow">
+        <span class="hero-right-note">Economia circular • Gestão de perfil</span>
+      </div>
+
+      <p class="perfil-hero-kicker">PERFIL CORPORATIVO</p>
+      <h1 class="perfil-hero-title">Meu Perfil</h1>
+      <p class="perfil-hero-desc">
+        Gerencie os dados cadastrais da sua empresa, atualize seus parâmetros e métricas de parceria e acompanhe os resíduos ofertados.
+      </p>
+    </header>
+
+    <!-- ÁREA ESCURA COM OS CARDS E FUNÇÕES -->
+    <div class="perfil-content">
+
+      <!-- ÁREA SUPERIOR (GRID LADO A LADO) -->
+      <div class="top-side-by-side">
+
+        <!-- COLUNA DA ESQUERDA: PERFIL E DADOS CADASTRAIS -->
+        <div class="left-cards-column">
+
+          <!-- CARD 1: FOTO & DESCRIÇÃO DA EMPRESA -->
+          <section class="company-card company-header-card">
+            <button type="button" class="btn-edit-desc" id="btnEditarDescricao" aria-label="Editar descrição">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+
+            <div class="company-avatar">
+              <img src="img/LOGOOFC.png" alt="Logo Empresa" id="companyAvatar" />
+            </div>
+
+            <div class="profile-title-area">
+              <h2 class="company-name" id="company-name">Carregando...</h2>
+
+              <div id="descricaoView">
+                <p class="company-description" id="company-description">Carregando...</p>
+              </div>
+
+              <div id="descricaoEdit" hidden>
+                <textarea id="descricaoInput" class="form-control descricao-textarea" maxlength="500" rows="3"
+                  placeholder="Escreva uma breve descrição da empresa..."></textarea>
+                <div class="descricao-edit-actions">
+                  <span id="descricaoCounter">0/500</span>
+                  <button type="button" id="btnCancelarDescricao">Cancelar</button>
+                  <button type="button" id="btnSalvarDescricao">Salvar</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- CARD 2: INFORMAÇÕES CADASTRAIS -->
+          <section class="company-card company-info-card">
+            <button type="button" class="btn-edit-desc" id="btnEditarCadastrais"
+              aria-label="Editar informações cadastrais">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+
+            <h2 class="card-subtitle">Informações Cadastrais</h2>
+
+            <!-- MODO DE VISUALIZAÇÃO -->
+            <div class="summary-details" id="cadastraisView">
+              <div class="summary-item">
+                <span class="summary-label">CNPJ:</span>
+                <span class="summary-value" id="info-cnpj">--</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Localização Registrada:</span>
+                <span class="summary-value" id="info-location">--</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Telefone:</span>
+                <span class="summary-value" id="info-phone">--</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">E-mail:</span>
+                <span class="summary-value" id="info-email">--</span>
+              </div>
+            </div>
+
+            <!-- MODO DE EDIÇÃO -->
+            <div id="cadastraisEdit" style="display: none;" class="mt-4 space-y-3">
+              <div class="form-group">
+                <label for="edit-location">Localização Registrada:</label>
+                <input type="text" id="edit-location" class="form-control" placeholder="Cidade/UF" />
+              </div>
+              <div class="form-group">
+                <label for="edit-phone">Telefone:</label>
+                <input type="text" id="edit-phone" class="form-control" placeholder="(00) 00000-0000" />
+              </div>
+              <div class="form-group">
+                <label for="edit-email">E-mail:</label>
+                <input type="email" id="edit-email" class="form-control" placeholder="contato@empresa.com" />
+              </div>
+              <p style="font-size: 0.75rem; color: #666;">* O CNPJ não pode ser alterado diretamente.</p>
+
+              <div class="descricao-edit-actions"
+                style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;">
+                <button type="button" id="btnCancelarCadastrais"
+                  style="padding: 6px 14px; background: #e5e7eb; border-radius: 6px; border: none; cursor: pointer; font-weight: 600;">Cancelar</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- COLUNA DA DIREITA: PARÂMETROS E MÉTRICAS -->
+        <section class="metrics-card">
+          <h2 class="form-title">Parâmetros e Métricas de Parceria</h2>
+          <p class="form-subtitle">Preencha os campos para ativar a compatibilidade com parceiros.</p>
+
+          <form class="partner-form">
+
+            <div class="form-group">
+              <label for="logo-upload">Foto / Logo da Empresa</label>
+              <div class="custom-file-upload">
+                <input type="file" id="logo-upload" class="hidden-file-input" accept="image/*" />
+                <label for="logo-upload" class="file-upload-label">
+                  <span class="upload-btn-text">Escolher Arquivo</span>
+                  <span class="file-name-display" id="fileNameDisplay">Nenhum arquivo selecionado</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="gasto">Estimativa / Gasto Mensal (R$)</label>
+              <input type="number" step="0.01" id="gasto" name="gasto" class="form-control" placeholder="Ex: 1500.00" />
+            </div>
+
+            <div class="form-group">
+              <label for="atuacao_principal">Área de Atuação</label>
+              <input type="text" id="atuacao_principal" name="atuacao_principal" class="form-control"
+                placeholder="Ex: Manufatura / Reciclagem" />
+            </div>
+
+            <div class="form-group">
+              <label for="add_info">Informações Adicionais</label>
+              <textarea id="add_info" name="add_info" class="form-control" rows="3"
+                placeholder="Detalhes adicionais sobre o perfil..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-save-profile">Salvar Perfil</button>
+          </form>
+        </section>
+
+      </div>
+
+      <!-- CARDS DE RESÍDUOS (CARROSSEL HORIZONTAL) -->
+      <section class="products-section">
+        <div class="products-section-header">
+          <div>
+            <h2 class="section-title">Meus Resíduos</h2>
+            <p class="section-subtitle">Materiais ofertados por você na plataforma</p>
+          </div>
+          <span class="product-count">Carregando...</span>
+        </div>
+
+        <div class="products-grid">
+          <!-- Renderizado dinamicamente pelo js/perfil.js -->
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- POP-UP PERSONALIZADO DE INFORMAÇÕES ATUALIZADAS -->
+  <div class="info-popup-overlay" id="infoAtualizadaModal" role="dialog" aria-modal="true"
+    aria-labelledby="infoPopupTitle">
+    <div class="info-popup-card">
+      <button type="button" class="info-popup-close" id="infoPopupCloseBtn" aria-label="Fechar aviso">&times;</button>
+
+      <span class="info-popup-badge" id="infoPopupBadge">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <span>Dados Sincronizados</span>
+      </span>
+
+      <h2 class="info-popup-title" id="infoPopupTitle">Informações Atualizadas!</h2>
+      <p class="info-popup-desc" id="infoPopupDesc">
+        As alterações do seu perfil foram salvas com sucesso na plataforma Circularis.
+      </p>
+
+      <div class="info-popup-summary" id="infoPopupSummary"></div>
+
+      <div class="info-popup-actions">
+        <button type="button" class="info-popup-btn" id="infoPopupOkBtn">
+          <i class="fa-solid fa-check" aria-hidden="true"></i>
+          <span>Concluir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById("appSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+
+    function atualizarBotaoMenu(aberto) {
+      if (!hamburgerBtn) return;
+      hamburgerBtn.setAttribute("aria-expanded", String(aberto));
+      hamburgerBtn.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
+    }
+
+    function openSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.add("sidebar-open");
+        document.body.classList.remove("sidebar-collapsed");
+      } else {
+        document.body.classList.remove("sidebar-collapsed");
+        document.body.classList.remove("sidebar-open");
+      }
+      atualizarBotaoMenu(true);
+    }
+
+    function closeSidebar() {
+      if (window.innerWidth <= 768) {
+        document.body.classList.remove("sidebar-open");
+      } else {
+        document.body.classList.add("sidebar-collapsed");
+        document.body.classList.remove("sidebar-open");
+      }
+      atualizarBotaoMenu(false);
+    }
+
+    function toggleSidebar() {
+      const mobile = window.innerWidth <= 768;
+      const aberto = mobile
+        ? document.body.classList.contains("sidebar-open")
+        : !document.body.classList.contains("sidebar-collapsed");
+      aberto ? closeSidebar() : openSidebar();
+    }
+
+    function redirecionarPerfil(event) {
+      if (event) event.preventDefault();
+      window.location.href = "perfil.html";
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) {
+        document.body.classList.remove("sidebar-open");
+        atualizarBotaoMenu(!document.body.classList.contains("sidebar-collapsed"));
+      } else {
+        document.body.classList.remove("sidebar-collapsed");
+        atualizarBotaoMenu(document.body.classList.contains("sidebar-open"));
+      }
+    });
+
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
+
+    document.querySelectorAll(".sidebar-menu a, .sidebar-footer a").forEach((link) => {
+      link.addEventListener("click", () => { if (window.innerWidth <= 768) closeSidebar(); });
+    });
+
+    atualizarBotaoMenu(
+      window.innerWidth <= 768
+        ? document.body.classList.contains("sidebar-open")
+        : !document.body.classList.contains("sidebar-collapsed")
+    );
+
+    // Pop-up personalizado de informações atualizadas
+    (function () {
+      const overlay = document.getElementById("infoAtualizadaModal");
+      const closeBtn = document.getElementById("infoPopupCloseBtn");
+      const okBtn = document.getElementById("infoPopupOkBtn");
+      const badgeText = document.querySelector("#infoPopupBadge span:last-child");
+      const titleEl = document.getElementById("infoPopupTitle");
+      const descEl = document.getElementById("infoPopupDesc");
+      const summaryEl = document.getElementById("infoPopupSummary");
+
+      function fecharPopupInfoAtualizada() {
+        if (!overlay) return;
+        overlay.classList.remove("is-open");
+      }
+
+      window.abrirPopupInfoAtualizada = function (opcoes = {}) {
+        if (!overlay) return;
+
+        if (badgeText) {
+          badgeText.textContent = opcoes.badge || "Dados Sincronizados";
+        }
+        if (titleEl) {
+          titleEl.textContent = opcoes.titulo || "Informações Atualizadas!";
+        }
+        if (descEl) {
+          descEl.textContent = opcoes.descricao || "As alterações do seu perfil foram salvas com sucesso na plataforma Circularis.";
+        }
+
+        if (summaryEl) {
+          const itens = Array.isArray(opcoes.itens) ? opcoes.itens : [];
+          summaryEl.innerHTML = "";
+
+          if (itens.length > 0) {
+            summaryEl.style.display = "flex";
+            itens.forEach((item) => {
+              const row = document.createElement("div");
+              row.className = "info-popup-row";
+
+              const label = document.createElement("span");
+              label.className = "info-popup-label";
+              label.textContent = item.label || "Campo";
+
+              const value = document.createElement("span");
+              value.className = "info-popup-value";
+              value.textContent = item.valor || "--";
+
+              row.appendChild(label);
+              row.appendChild(value);
+              summaryEl.appendChild(row);
+            });
+          } else {
+            summaryEl.style.display = "none";
+          }
+        }
+
+        overlay.classList.add("is-open");
+      };
+
+      window.fecharPopupInfoAtualizada = fecharPopupInfoAtualizada;
+
+      if (closeBtn) closeBtn.addEventListener("click", fecharPopupInfoAtualizada);
+      if (okBtn) okBtn.addEventListener("click", fecharPopupInfoAtualizada);
+
+      if (overlay) {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) fecharPopupInfoAtualizada();
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overlay && overlay.classList.contains("is-open")) {
+          fecharPopupInfoAtualizada();
+        }
+      });
+    })();
+  </script>
+  <script src="js/perfil.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circularis | Mural de Anúncios e Resíduos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/feed.css">
+  <link rel="icon" type="image/png" href="img/circularis.png" />
+</head>
+
+<body>
+
+  <div class="app-container">
+    <!-- MENU LATERAL -->
+    <button class="hamburger-btn" id="hamburgerBtn" type="button" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+
+    <aside class="app-sidebar" id="appSidebar" aria-label="Navegação principal">
+      <div>
+        <a href="home.html" class="brand-sidebar">
+          <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
+          <span>Circularis</span>
+        </a>
+
+        <p class="sidebar-label">Menu principal</p>
+
+        <ul class="sidebar-menu">
+          <li>
+            <a href="home.html">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 3.172 3 11v9a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9l-9-7.828Z" />
+              </svg>
+              <span>Início</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="#" onclick="redirecionarPerfil(event)">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 12a4.25 4.25 0 1 0 0-8.5 4.25 4.25 0 0 0 0 8.5Zm0 2c-4.418 0-8 2.462-8 5.5V21h16v-1.5c0-3.038-3.582-5.5-8-5.5Z" />
+              </svg>
+              <span>Meu Perfil</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="rae.html">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18" />
+                <path d="m7 15 4-4 3 3 6-6" />
+                <path d="M16 8h4v4" />
+              </svg>
+              <span>Indicadores Estratégicos</span>
+            </a>
+          </li>
+
+          <li>
+            <a href="carrinho.html">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2Zm10 0c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2ZM5.2 6l.4 2H20l-1.6 7.2a2 2 0 0 1-1.95 1.55H8.35a2 2 0 0 1-1.95-1.55L4.3 4H2V2h3.9l.4 2H22v2H5.2Z" />
+              </svg>
+              <span>Meu Carrinho</span>
+            </a>
+          </li>
+
+          <li class="active">
+            <a href="feed.html">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16H4Zm3-13h2V6H7v2Zm4 0h2V6h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm-4 4h2v-2H7v2Zm4 0h2v-2h-2v2Zm6 5v-9h2a2 2 0 0 1 2 2v7h-4Z" />
+              </svg>
+              <span>Empresas e Cooperativas</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="login.html">
+          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Sair da Conta</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <!-- CONTEÚDO PRINCIPAL (ÁREA À DIREITA DA SIDEBAR) -->
+    <main class="app-main">
+
+      <!-- BANNER QUADRICULADO (SAGE GRID) -->
+      <header class="feed-header-card">
+
+        <div class="header-top-row">
+          <div class="header-badge-group">
+            <button class="hamburger-inline-btn" type="button" onclick="toggleSidebar()" aria-label="Abrir ou fechar menu">
+              <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="header-tag-right">
+            Economia circular • Mercado de resíduos
+          </div>
+        </div>
+
+        <div class="header-subtitle-tag">MERCADO DE RESÍDUOS</div>
+
+        <h1 class="page-title">Empresas e Cooperativas Disponíveis</h1>
+
+        <p class="page-slogan">
+          Conectando geradoras, recicladoras e destinadoras de resíduos industriais em um ecossistema sustentável.
+        </p>
+
+        <!-- FILTROS DO FEED (IDs mantidos intactos para o JS) -->
+        <div class="feed-filters-bar">
+
+          <div class="filter-select-wrapper">
+            <label for="select-filtro-tipo" class="filter-label">EXIBIR:</label>
+            <select id="select-filtro-tipo" class="custom-filter-select">
+              <option value="todas">Todas as Empresas</option>
+              <option value="industria">Apenas Indústrias</option>
+              <option value="cooperativa">Apenas Cooperativas</option>
+            </select>
+          </div>
+
+          <div class="filter-select-wrapper">
+            <label for="select-filtro-ordenacao" class="filter-label">ORDENAR POR:</label>
+            <select id="select-filtro-ordenacao" class="custom-filter-select">
+              <option value="padrao">Padrão (Mais Recentes)</option>
+              <option value="proximos">Mais Próximos</option>
+              <option value="favoritos">Favoritos</option>
+            </select>
+          </div>
+
+          <div class="filter-select-wrapper">
+            <label for="select-filtro-categoria" class="filter-label">CATEGORIA:</label>
+            <select id="select-filtro-categoria" class="custom-filter-select">
+              <option value="">Todas as Categorias</option>
+            </select>
+          </div>
+
+          <div class="filter-select-wrapper">
+            <label for="select-filtro-localidade" class="filter-label">CIDADE/UF:</label>
+            <select id="select-filtro-localidade" class="custom-filter-select">
+              <option value="">Todas as Localidades</option>
+            </select>
+          </div>
+
+        </div>
+
+      </header>
+
+      <!-- SEÇÃO DO FEED DE POSTS -->
+      <section class="cart-feed-section">
+        <div class="cart-feed-header">
+          <h2 class="cart-feed-title">Feed do Mercado</h2>
+        </div>
+
+        <div class="feed-grid" id="feedGridContainer">
+          <!-- Cards renderizados pelo feed.js -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE DETALHES -->
+  <div class="modal-overlay" id="companyModal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Fechar modal">&times;</button>
+
+      <div class="modal-header">
+        <span class="badge-type" id="modalBadge">INDÚSTRIA</span>
+        <h2 class="modal-title" id="modalName">Nome da Empresa</h2>
+        <div class="location-tag" id="modalLocation">
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Localização
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <h3>Sobre</h3>
+          <p id="modalDesc">Descrição da empresa ou do resíduo.</p>
+        </div>
+
+        <div class="modal-section" id="modalTagsSection">
+          <h3>Especificações</h3>
+          <div id="modalTags" class="tags-wrapper"></div>
+        </div>
+
+        <div class="modal-info-grid">
+          <div class="modal-info-item">
+            <span class="info-label">CNPJ</span>
+            <span class="info-value" id="modalCnpj">-</span>
+          </div>
+          <div class="modal-info-item">
+            <span class="info-label">Telefone</span>
+            <span class="info-value" id="modalPhone">-</span>
+          </div>
+          <div class="modal-info-item full-width">
+            <span class="info-label">E-mail</span>
+            <span class="info-value" id="modalEmail">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-contact-action" id="btnContact" type="button">
+          <i class="fa-solid fa-envelope" aria-hidden="true"></i> Entrar em Contato
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Widget VLibras (opcional, caso queira manter ativado nesta página) -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+ 
+  <script src="js/feed.js"></script>
+</body>
+
+</html>

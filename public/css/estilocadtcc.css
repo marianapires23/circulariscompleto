@@ -1,0 +1,283 @@
+body {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(315deg, #90b881 3%, #335524 38%, #0e3d2a 68%, #90b881 98%);
+  animation: gradient 15s ease infinite;
+}
+
+/* Estilização do campo Select para combinar com os Inputs */
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #fff;
+    color: #333;
+    outline: none;
+    box-sizing: border-block-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    /* Remove a seta padrão do sistema operacional em navegadores modernos */
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    /* Adiciona uma seta personalizada discreta à direita */
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+}
+
+/* Cor do texto quando a opção inicial (placeholder) está selecionada */
+.form-group select:invalid {
+    color: #888;
+}
+
+/* Efeito ao clicar/focar no Select (mantendo o padrão dos inputs) */
+.form-group select:focus {
+    border-color: #2e7d32; /* Ajuste para a cor verde primária do seu projeto */
+    box-shadow: 0 0 5px rgba(46, 125, 50, 0.3);
+}
+
+/* Estilo das opções internas do menu suspenso */
+.form-group select option {
+    color: #333;
+    padding: 10px;
+}
+@keyframes gradient {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* CARD DE LOGIN (HORIZONTAL) */
+.login-card, .card {
+  background-color: #c4ebb8;
+  width: 100%;
+  max-width: 850px;
+  padding: 40px 30px;
+  border-radius: 20px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  box-sizing: border-box;
+}
+
+/* Lado Esquerdo: Logo */
+.card-image-section {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-logo, .card img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Lado Direito: Formulário */
+.card-content-section, .card-header {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+
+}
+
+h1 {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  margin: 5px 0 15px 0;
+  color: #085932;
+  text-align: center;
+}
+
+.form-group p {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  color: #2e5234;
+  font-size: 13px;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.form-group {
+  width: 100%; /* Corrigido: agora se adapta perfeitamente ao card */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-group input {
+  width: 100%; /* Preenche a largura do container */
+  max-width: 350px;
+  padding: 12px;
+  border: 1px solid #a3d991;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.3s;
+  margin-top: 3px;
+  margin-bottom: 3px;
+}
+
+.form-group input:focus {
+  border-color: #085932;
+}
+
+button {
+  border: none;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+  background-color: #085932;
+  color: #ffffff;
+  cursor: pointer;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 350px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 10px;
+  transition: background-color 0.3s, transform 0.1s;
+}
+
+button:hover {
+  background-color: #064225;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Garante que as partículas fiquem fixas atrás do conteúdo */
+#particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none; /* Não bloqueia os cliques nos botões */
+    z-index: 0;          /* Fica ao fundo */
+}
+
+/* Garante que o card fique por cima do canvas */
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Responsividade para Celulares */
+@media (max-width: 700px) {
+  .login-card, .card {
+    flex-direction: column;
+    max-width: 400px;
+    padding: 30px 20px;
+  }
+}
+
+
+/* Container para alinhar os botões */
+.botoes-container {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    width: 100%;
+    max-width: 350px;
+}
+
+/* Ajusta o tamanho dos botões dentro do container */
+.botoes-container button {
+    flex: 1;
+    margin-top: 5px;
+}
+
+/* Estilo para o botão secundário (Entrar) */
+button.btn-secundario {
+    background-color: transparent;
+    border: 2px solid #085932;
+    color: #085932;
+}
+
+button.btn-secundario:hover {
+    background-color: #085932;
+    color: #ffffff;
+}
+/* Card de Mensagem Estilizado Abaixo do Formulário */
+.mensagem-box {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    display: none; /* Inicia oculto */
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+/* Estado de Erro (Vermelho) */
+.mensagem-box.erro {
+    display: flex;
+    background-color: #fceae9;
+    color: #c0392b;
+    border: 1px solid #f5b7b1;
+    border-left: 5px solid #e74c3c;
+}
+
+/* Estado de Sucesso (Verde) */
+.mensagem-box.sucesso {
+    display: flex;
+    background-color: #eafaf1;
+    color: #27ae60;
+    border: 1px solid #a9dfbf;
+    border-left: 5px solid #2ecc71;
+}
+
+/* Estado de Carregamento/Info (Azul) */
+.mensagem-box.info {
+    display: flex;
+    background-color: #ebf5fb;
+    color: #2980b9;
+    border: 1px solid #aed6f1;
+    border-left: 5px solid #3498db;
+}
+
+/* Garante que as partículas fiquem fixas atrás do conteúdo */
+#particles-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none; /* Não bloqueia os cliques nos botões */
+    z-index: 0;          /* Fica ao fundo */
+}
+
+/* Garante que o card fique por cima do canvas */
+.container {
+    position: relative;
+    z-index: 1;
+}

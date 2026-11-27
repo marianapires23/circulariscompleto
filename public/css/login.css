@@ -1,0 +1,394 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(315deg, #90b881 3%, #335524 38%, #0e3d2a 68%, #90b881 98%);/* AQUI ESTÃO  AS MUDANÇAS */
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+}
+
+/* CARD DE LOGIN (HORIZONTAL) */
+.login-card {
+  background-color: #c4ebb8;
+  height: 500px;
+  min-height: 400px;
+  width: 100%;
+  max-width: 900px;
+  padding: 40px 30px;
+  border-radius: 20px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+/* Lado Esquerdo: Logo */
+.card-image-section {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card-logo {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Lado Direito: Formulário */
+.card-content-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.login-card h1 {
+  color: #024a27;
+  font-size: 2.2rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #a3d993;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  outline: none;
+  background-color: #ffffff;
+  color: #333333;
+}
+
+.input-field::placeholder {
+  color: #777777;
+}
+
+.btn-submit {
+  width: 200px;
+  background-color: #024a27;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 5px;
+  transition: background-color 0.2s, transform 0.1s;
+  
+}
+
+.btn-submit:hover {
+  background-color: #01331a;
+}
+
+.btn-submit:active {
+  transform: scale(0.98);
+}
+
+.register-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+.register-group span {
+  color: #2c4c38;
+}
+
+.register-link {
+  color: #024a27;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsividade para Celulares */
+@media (max-width: 650px) {
+  .login-card {
+    flex-direction: column;
+    max-width: 380px;
+    padding: 30px 20px;
+  }
+}
+
+
+/* ==========================================
+   MODAL CENTRALIZADO ESTILO POP-UP (AVISO)
+   ========================================== */
+
+/* Fundo escuro semitransparente em tela cheia */
+.modal-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background-color: rgba(0, 0, 0, 0.6) !important; /* Escurece a tela ao fundo */
+    backdrop-filter: blur(4px); /* Desfoca o fundo */
+    display: flex !important;
+    justify-content: center !important; /* Centraliza na horizontal */
+    align-items: center !important;     /* Centraliza na vertical */
+    z-index: 99999 !important;          /* Fica acima de TUDO na tela */
+}
+
+/* Caixa/Card flutuante no centro */
+.modal-card {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 420px;
+    position: relative;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    animation: popupCentral 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Animação do aviso surgindo no meio */
+@keyframes popupCentral {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Botão Fechar (X) */
+.btn-fechar {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 26px;
+    font-weight: bold;
+    color: #888;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.btn-fechar:hover {
+    color: #e74c3c;
+}
+
+/* Título e Texto */
+.modal-card h2 {
+    color: #2e7d32;
+    margin-bottom: 8px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.modal-card p {
+    color: #666;
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Inputs do Modal */
+.modal-card input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.modal-card input:focus {
+    border-color: #2ecc71;
+    outline: none;
+}
+
+/* Caixa de Mensagens de Alerta */
+.mensagem-box {
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+    display: none;
+}
+
+.mensagem-box.sucesso {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    display: block;
+}
+
+.mensagem-box.erro {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    display: block;
+}
+
+.mensagem-box.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+    display: block;
+}
+
+.senha-campo-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.senha-campo-box input {
+  width: 100%;
+  padding-right: 42px !important;
+}
+
+.modal-senha-box input {
+  margin-bottom: 12px !important;
+}
+
+.btn-olhinho {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #666666;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-senha-box .btn-olhinho {
+  top: calc(50% - 6px);
+}
+
+.btn-olhinho:hover {
+  color: #0b5134;
+}
+
+.input-senha-inline {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin-bottom: 12px !important;
+}
+
+.input-senha-inline input.input-modal {
+  width: 100% !important;
+  margin-bottom: 0 !important;
+  padding-right: 42px !important;
+}
+
+.input-senha-inline #btnToggleSenhaRedefinir {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #666666 !important;
+  font-size: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 5 !important;
+}
+
+.input-senha-inline #btnToggleSenhaRedefinir:hover {
+  color: #0b5134 !important;
+  background: transparent !important;
+}
+
+#formRedefinirSenha #novaSenhaRedefinir {
+  margin-bottom: 0 !important;
+  padding-right: 40px !important;
+}
+
+#formRedefinirSenha #btnToggleSenhaRedefinir {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 38px !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #555555 !important;
+  font-size: 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 10 !important;
+}
+
+#formRedefinirSenha #btnToggleSenhaRedefinir:hover {
+  color: #0b5134 !important;
+  background: transparent !important;
+}
