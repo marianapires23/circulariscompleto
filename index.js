@@ -14,10 +14,41 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const sql = neon(process.env.DATABASE_URL);
 
-app.use(cors());
+// Cache do feed de empresas declarado no topo para evitar problemas de ordem
+let feedCacheData = null;
+let feedCacheTime = 0;
+const CACHE_TTL_MS = 10000;
+
+// Permite requisições do GitHub Pages e de ambiente local
+const origensPermitidas = [
+  "https://marianapires23.github.io",
+  "http://localhost:3000",
+  "http://localhost:5500",
+  "http://127.0.0.1:5500",
+];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      if (origensPermitidas.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Origem não permitida pelo CORS."));
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ limit: "15mb", extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
+
+// Rota simples para testar rapidamente se o servidor está no ar
+app.get("/api/health", (req, res) => {
+  return res.json({ status: "ok", servico: "circularis-backend" });
+});
 
 // ==========================================
 // FUNÇÃO AUXILIAR: BUSCAR PERFIL COMPLETO
@@ -226,7 +257,7 @@ app.post("/api/chat", async (req, res) => {
             { role: "user", content: mensagem },
           ],
         }),
-      },
+      }
     );
 
     const data = await response.json();
@@ -799,10 +830,6 @@ app.get("/api/categorias", async (req, res) => {
 // ==========================================
 // ROTA: FEED DE EMPRESAS (/api/feed/empresas)
 // ==========================================
-let feedCacheData = null;
-let feedCacheTime = 0;
-const CACHE_TTL_MS = 10000;
-
 app.get("/api/feed/empresas", async (req, res) => {
   try {
     const agora = Date.now();
@@ -1010,12 +1037,6 @@ app.post("/api/metricas/enviar-email", async (req, res) => {
   }
 });
 
-// ==========================================
-// ROTA: TOTAL DE CONTAS CADASTRADAS
-// ==========================================
-// ==========================================
-// ROTA: TOTAL DE CONTAS CADASTRADAS (COM UNION)
-// ==========================================
 // ==========================================
 // ROTA: TOTAL DE CONTAS CADASTRADAS (UNION)
 // ==========================================
