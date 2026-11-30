@@ -1,5 +1,4 @@
-const API_BASE_URL = "https://circulariscompleto.onrender.com";
-document.addEventListener("DOMContentLoaded", () => {
+window.API_BASE_URL = window.API_BASE_URL || "https://circulariscompleto.onrender.com";document.addEventListener("DOMContentLoaded", () => {
   // 1. Recupera o usuário usando a chave padronizada "usuarioCirculaRis"
   const usuarioSalvo = localStorage.getItem("usuarioCirculaRis");
 

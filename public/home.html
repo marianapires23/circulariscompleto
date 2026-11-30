@@ -1252,9 +1252,14 @@
         const idUsuLogado =
           rawId && rawId !== "undefined" && rawId !== "null" ? rawId : null;
 
+        const baseUrl =
+          typeof API_BASE_URL !== "undefined"
+            ? API_BASE_URL
+            : window.API_BASE_URL || "https://circulariscompleto.onrender.com";
+
         const url = idUsuLogado
-          ? `/api/feed?id_usu=${idUsuLogado}`
-          : "/api/feed";
+          ? `${baseUrl}/api/feed?id_usu=${idUsuLogado}`
+          : `${baseUrl}/api/feed`;
 
         const response = await fetch(url);
 
