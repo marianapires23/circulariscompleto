@@ -247,7 +247,6 @@ function salvarFavoritoStorage(idEmpresa) {
   return favs.includes(idEmpresa);
 }
 
-// Lê todas as parcerias validadas pelo QR Code registradas no sistema
 function obterParceriasConfirmadas() {
   const acumulador = [];
   const vistos = new Set();
@@ -395,7 +394,7 @@ function montarBlocoParceriasCardHTML(parceriasEmp) {
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key && (e.key.startsWith('parcerias') || e.key.startsWith('pontosEmpresas'))) {
+  if (e.key && (e.key.startsWith('parcerias') || e.key.startsWith('pontosEmpresas') || e.key.startsWith('cooperativasSelecionadasIds') || e.key.startsWith('solicitacoesEnviadas'))) {
     aplicarFiltrosEOrdenacao();
   }
 });
@@ -445,26 +444,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const action = btnContact.getAttribute('data-action');
 
       if (action === 'redirect_metricas') {
-        const coopId = btnContact.getAttribute('data-coop-id');
+        const coopIdAttr = btnContact.getAttribute('data-coop-id') || '';
+        const empIndexAttr = btnContact.getAttribute('data-emp-index');
+        const empObj = (empIndexAttr !== null && empIndexAttr !== undefined && todasEmpresas[Number(empIndexAttr)])
+          ? todasEmpresas[Number(empIndexAttr)]
+          : { id_usu: coopIdAttr, nome_cooperativa: btnContact.getAttribute('data-emp-nome') || 'Cooperativa' };
+
+        const coopId = registrarSolicitacaoIndicadoresCoop(empObj) || coopIdAttr;
         if (coopId) {
-          const { idPrincipal } = obterDadosUsuarioLogado();
-          const chaveCoop = idPrincipal
-            ? `cooperativasSelecionadasIds_${idPrincipal}`
-            : 'cooperativasSelecionadasIds';
-
-          if (idPrincipal) {
-            localStorage.setItem('metricas_owner_id', idPrincipal);
-          }
-
-          let coopsComparadas = JSON.parse(localStorage.getItem(chaveCoop) || '[]');
-          if (!Array.isArray(coopsComparadas)) coopsComparadas = [];
-
-          if (!coopsComparadas.includes(String(coopId))) {
-            coopsComparadas.push(String(coopId));
-          }
-
-          localStorage.setItem(chaveCoop, JSON.stringify(coopsComparadas));
           window.location.href = `metricas.html?coop_id=${encodeURIComponent(coopId)}`;
+        } else {
+          window.location.href = 'rae.html';
         }
       } else if (action === 'redirect') {
         const idProdModal = btnContact.getAttribute('data-prod-id');
@@ -595,11 +585,11 @@ function aplicarFiltrosEOrdenacao() {
   renderizarPostsEmpresas(resultado);
 }
 
-function obterQuantidadeCertificadosBanco(emp) {
-  if (!emp || typeof emp !== 'object') return 0;
+function obterArquivosCertificadosCoop(emp) {
+  if (!emp || typeof emp !== 'object') return [];
 
-  // 1) Arrays vindos do banco de dados
-  const listasCertificados = [
+  const listasCandidatas = [
+    emp.arquivos,
     emp.certificados,
     emp.certificacoes,
     emp.documentos_certificados,
@@ -607,32 +597,58 @@ function obterQuantidadeCertificadosBanco(emp) {
     emp.lista_certificados
   ];
 
-  for (const lista of listasCertificados) {
-    if (Array.isArray(lista)) {
-      const validos = lista.filter(item => {
+  for (const lista of listasCandidatas) {
+    let arr = lista;
+    if (typeof lista === 'string' && lista.trim() !== '') {
+      try {
+        const parsed = JSON.parse(lista);
+        arr = Array.isArray(parsed) ? parsed : lista.split(',').map(s => s.trim()).filter(Boolean);
+      } catch (_) {
+        arr = lista.split(',').map(s => s.trim()).filter(Boolean);
+      }
+    }
+
+    if (Array.isArray(arr) && arr.length > 0) {
+      return arr.filter(item => {
         if (!item) return false;
-        if (typeof item === 'string') return item.trim() !== '' && item.trim().toLowerCase() !== 'null';
+        if (typeof item === 'string') {
+          const limpo = item.trim();
+          return limpo !== '' && !['null', 'undefined', 'false'].includes(limpo.toLowerCase());
+        }
         if (typeof item === 'object') {
+          const nomeItem = String(item.nome || item.nome_arquivo || item.titulo || '').trim();
+          const tipoMime = String(item.tipo || item.tipo_arquivo || item.categoria || '').toLowerCase();
+          const temTamanhoOuMime = Boolean(item.tamanho || item.size || tipoMime);
+
+          if (
+            tipoMime.includes('perfil') ||
+            tipoMime.includes('foto') ||
+            tipoMime.includes('avatar') ||
+            tipoMime.startsWith('image/')
+          ) {
+            return false;
+          }
+
           return Boolean(
-            item.url || item.arquivo || item.nome || item.nome_arquivo ||
-            item.titulo || item.certificado || item.id || item.caminho || item.file_url
+            nomeItem ||
+            temTamanhoOuMime ||
+            item.url || item.arquivo || item.certificado || item.id || item.caminho || item.file_url
           );
         }
         return true;
       });
-      if (validos.length > 0) return validos.length;
-    } else if (typeof lista === 'string' && lista.trim() !== '') {
-      try {
-        const parsed = JSON.parse(lista);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed.length;
-      } catch (_) {
-        const itensSeparados = lista.split(',').map(s => s.trim()).filter(Boolean);
-        if (itensSeparados.length > 0) return itensSeparados.length;
-      }
     }
   }
 
-  // 2) Campos numéricos de contagem vindos do banco
+  return [];
+}
+
+function obterQuantidadeCertificadosBanco(emp) {
+  if (!emp || typeof emp !== 'object') return 0;
+
+  const arquivosValidos = obterArquivosCertificadosCoop(emp);
+  if (arquivosValidos.length > 0) return arquivosValidos.length;
+
   const camposContagem = [
     emp.qtd_certificados,
     emp.quantidade_certificados,
@@ -647,7 +663,6 @@ function obterQuantidadeCertificadosBanco(emp) {
     }
   }
 
-  // 3) Campos unitários vindos do banco (ex.: certificado, certificado_url, arquivo_certificado)
   const camposUnicos = [
     emp.certificado,
     emp.certificado_url,
@@ -689,12 +704,21 @@ function montarSeloCertificadoCoopHTML(emp, ehCooperativa) {
 function montarBlocoCertificadoModalHTML(emp, ehCooperativa) {
   if (!ehCooperativa) return '';
 
+  const arquivosValidos = obterArquivosCertificadosCoop(emp);
   const totalCertificados = obterQuantidadeCertificadosBanco(emp);
   if (totalCertificados <= 0) return '';
 
   const descricaoQtd = totalCertificados > 2
     ? `Esta cooperativa possui certificação atrelada com <strong>${totalCertificados} certificados</strong> registrados no banco.`
-    : `Esta cooperativa possui <strong>certificação atrelada</strong> registrada no banco.`;
+    : `Esta cooperativa possui <strong>certificação atrelada</strong> registrada no banco (${totalCertificados} ${totalCertificados === 1 ? 'arquivo' : 'arquivos'}).`;
+
+  const nomesArquivos = arquivosValidos
+    .map(a => typeof a === 'string' ? a : (a.nome || a.nome_arquivo || a.titulo || 'Documento'))
+    .filter(Boolean);
+
+  const listaNomesHTML = nomesArquivos.length > 0
+    ? `<ul style="margin: 8px 0 0 18px; padding: 0; font-size: 0.78rem; color: #064e3b;">${nomesArquivos.map(n => `<li>${n}</li>`).join('')}</ul>`
+    : '';
 
   return `
     <div style="margin-top: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; color: #065f46;">
@@ -702,8 +726,143 @@ function montarBlocoCertificadoModalHTML(emp, ehCooperativa) {
         <i class="fa-solid fa-certificate"></i> CERTIFICAÇÃO ATRELADA
       </div>
       <div>${descricaoQtd}</div>
+      ${listaNomesHTML}
     </div>
   `;
+}
+
+function obterCamposCompletosCoop(emp) {
+  const taxaFixaVal = obterVal(emp, 'taxa_fixa', 'taxafixa', 'val_taxa_fixa');
+  const taxaServicoVal = obterVal(emp, 'taxa_servico', 'taxaservico', 'taxa');
+  const taxaTriagemVal = obterVal(emp, 'taxa_triagem', 'taxatriagem');
+  const tipoTaxaVal = obterVal(emp, 'tipo_taxa_servico', 'tipotaxaservico', 'tipo_taxa');
+  const categoriaMatVal = obterVal(emp, 'categoria_material', 'categoria');
+
+  const qMinVal = obterVal(emp, 'qtd_minima', 'quant_min', 'qtd_min', 'quantidade_minima', 'coop_qmin');
+  const qMaxVal = obterVal(emp, 'qtd_maxima', 'quant_max', 'qtd_max', 'quantidade_maxima', 'coop_qmax');
+  const qGeral = obterVal(emp, 'quantidade', 'qtd', 'quant');
+
+  const pMinVal = obterVal(emp, 'peso_minimo', 'peso_min', 'coop_pmin');
+  const pMaxVal = obterVal(emp, 'peso_maximo', 'peso_max', 'coop_pmax');
+  const pGeral = obterVal(emp, 'peso', 'peso_total');
+
+  const servicosVal = obterVal(emp, 'servicos', 'servicos_prestados');
+  const logisticaVal = obterVal(emp, 'logistica', 'capacidade_coleta');
+  const atuacaoVal = obterVal(emp, 'atuacao_principal', 'area_atuacao');
+  const infoAddVal = obterVal(emp, 'info_adicionais', 'info_add');
+
+  let qtdTexto = 'Não informada';
+  if (qMinVal !== null || qMaxVal !== null) {
+    if (qMinVal !== null && qMaxVal !== null) qtdTexto = `${qMinVal} un - ${qMaxVal} un`;
+    else if (qMinVal !== null) qtdTexto = `Mín: ${qMinVal} un`;
+    else qtdTexto = `Máx: ${qMaxVal} un`;
+  } else if (qGeral !== null) {
+    qtdTexto = formatarQtdProd(qGeral) || `${qGeral}`;
+  }
+
+  let pesoTexto = 'Não informado';
+  if (pMinVal !== null || pMaxVal !== null) {
+    if (pMinVal !== null && pMaxVal !== null) pesoTexto = `${pMinVal} kg - ${pMaxVal} kg`;
+    else if (pMinVal !== null) pesoTexto = `Mín: ${pMinVal} kg`;
+    else pesoTexto = `Máx: ${pMaxVal} kg`;
+  } else if (pGeral !== null) {
+    pesoTexto = formatarPesoProd(pGeral) || `${pGeral}`;
+  }
+
+  return {
+    taxaFixaVal,
+    taxaServicoVal,
+    taxaTriagemVal,
+    tipoTaxaVal,
+    categoriaMatVal,
+    qtdTexto,
+    pesoTexto,
+    servicosVal,
+    logisticaVal,
+    atuacaoVal,
+    infoAddVal
+  };
+}
+
+function registrarSolicitacaoIndicadoresCoop(emp) {
+  const coopId = String(obterVal(emp, 'id_usu', 'id_usuario', 'id', 'id_perfil_coop', 'id_empresa') || '').trim();
+  const coopNome = String(obterVal(emp, 'nome_cooperativa', 'nome_emp', 'razao_social') || 'Cooperativa').trim();
+  const { idPrincipal } = obterDadosUsuarioLogado();
+
+  const chavesIds = ['cooperativasSelecionadasIds'];
+  if (idPrincipal) {
+    chavesIds.push(`cooperativasSelecionadasIds_${idPrincipal}`);
+    localStorage.setItem('metricas_owner_id', idPrincipal);
+  }
+
+  if (coopId) {
+    chavesIds.forEach((chave) => {
+      try {
+        let atual = JSON.parse(localStorage.getItem(chave) || '[]');
+        if (!Array.isArray(atual)) atual = [];
+        if (!atual.includes(coopId)) {
+          atual.push(coopId);
+        }
+        localStorage.setItem(chave, JSON.stringify(atual));
+      } catch (_) {}
+    });
+  }
+
+  const registroSolicitacao = {
+    id: coopId || `coop_${Date.now()}`,
+    coopId: coopId || '',
+    nome: coopNome,
+    tipo: 'cooperativa',
+    status: 'solicitado_indicadores',
+    solicitanteId: idPrincipal || '',
+    dataSolicitacao: new Date().toISOString()
+  };
+
+  const chavesSolicitacoes = ['solicitacoesEnviadas', 'cooperativasSolicitadas'];
+  if (idPrincipal) {
+    chavesSolicitacoes.push(`solicitacoesEnviadas_${idPrincipal}`);
+    chavesSolicitacoes.push(`cooperativasSolicitadas_${idPrincipal}`);
+  }
+
+  chavesSolicitacoes.forEach((chave) => {
+    try {
+      let lista = JSON.parse(localStorage.getItem(chave) || '[]');
+      if (!Array.isArray(lista)) lista = [];
+      const jaExiste = lista.some(item =>
+        item && (
+          (coopId && String(item.coopId || item.id || '') === coopId) ||
+          (String(item.nome || '').toLowerCase() === coopNome.toLowerCase())
+        )
+      );
+      if (!jaExiste) {
+        lista.push(registroSolicitacao);
+        localStorage.setItem(chave, JSON.stringify(lista));
+      }
+    } catch (_) {}
+  });
+
+  try {
+    const canal = new BroadcastChannel('circularis_sync');
+    canal.postMessage({
+      evento: 'COOPERATIVA_SOLICITADA_INDICADORES',
+      ...registroSolicitacao
+    });
+  } catch (_) {}
+
+  return coopId;
+}
+
+function solicitarIndicadoresCoopDireto(event, empIndex) {
+  if (event) event.stopPropagation();
+  const emp = todasEmpresas[empIndex];
+  if (!emp) return;
+
+  const coopId = registrarSolicitacaoIndicadoresCoop(emp);
+  if (coopId) {
+    window.location.href = `metricas.html?coop_id=${encodeURIComponent(coopId)}`;
+  } else {
+    window.location.href = 'rae.html';
+  }
 }
 
 function renderizarPostsEmpresas(lista) {
@@ -766,11 +925,28 @@ function renderizarPostsEmpresas(lista) {
     let subpostsHTML = '';
 
     if (ehCooperativa) {
+      const infoCoop = obterCamposCompletosCoop(emp);
       subpostsHTML = `
         <div class="subposts-section">
-          <button type="button" class="btn-info-empresa-action" onclick="abrirModalSubproduto(${realEmpIndex}, null)">
-            <i class="fa-solid fa-address-card"></i> Ver Informações Registradas
-          </button>
+          <span class="subposts-section-title">INFORMAÇÕES REGISTRADAS DA COOPERATIVA:</span>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin:8px 0 10px 0; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:0.78rem; color:#1e293b;">
+            <div><strong>Serviços:</strong> ${formatarExibicao(infoCoop.servicosVal)}</div>
+            <div><strong>Logística:</strong> ${formatarExibicao(infoCoop.logisticaVal)}</div>
+            <div><strong>Peso:</strong> ${infoCoop.pesoTexto}</div>
+            <div><strong>Quantidade:</strong> ${infoCoop.qtdTexto}</div>
+            <div><strong>Taxa Fixa:</strong> ${formatarMoeda(infoCoop.taxaFixaVal)}</div>
+            <div><strong>Taxa Serviço:</strong> ${formatarMoeda(infoCoop.taxaServicoVal)}</div>
+            ${infoCoop.taxaTriagemVal !== null && infoCoop.taxaTriagemVal !== undefined ? `<div><strong>Taxa Triagem:</strong> ${formatarMoeda(infoCoop.taxaTriagemVal)}</div>` : ''}
+            ${infoCoop.categoriaMatVal ? `<div><strong>Material:</strong> ${infoCoop.categoriaMatVal}</div>` : ''}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-info-empresa-action" onclick="abrirModalSubproduto(${realEmpIndex}, null)">
+              <i class="fa-solid fa-address-card"></i> Ver Informações Completas
+            </button>
+            <button type="button" class="btn-info-empresa-action" onclick="solicitarIndicadoresCoopDireto(event, ${realEmpIndex})">
+              <i class="fa-solid fa-chart-line"></i> Solicitar / Ir para Indicadores
+            </button>
+          </div>
         </div>
       `;
     } else if (produtosArray.length > 0) {
@@ -914,8 +1090,12 @@ function abrirModalSubproduto(empIndex, prodIndex) {
       btnContact.setAttribute('data-prod-id', prodId);
       btnContact.innerHTML = `<i class="fa-solid fa-cart-shopping"></i> Ir para Negociação / Cotação`;
     } else if (ehCooperativa) {
+      const idCoopModal = obterVal(emp, 'id_usu', 'id_usuario', 'id', 'id_perfil_coop', 'id_empresa') || '';
+      const nomeCoopModal = obterVal(emp, 'nome_cooperativa', 'nome_emp', 'razao_social') || 'Cooperativa';
       btnContact.setAttribute('data-action', 'redirect_metricas');
-      btnContact.setAttribute('data-coop-id', empId || '');
+      btnContact.setAttribute('data-coop-id', String(idCoopModal));
+      btnContact.setAttribute('data-emp-index', String(empIndex));
+      btnContact.setAttribute('data-emp-nome', String(nomeCoopModal));
       btnContact.innerHTML = `<i class="fa-solid fa-calculator"></i> Simular & Comparar Custos nas Métricas`;
     } else {
       const emailEmp = obterVal(emp, 'email', 'email_empresa');
@@ -952,53 +1132,22 @@ function abrirModalSubproduto(empIndex, prodIndex) {
         ${blocoParceriasModal}
       `;
     } else if (ehCooperativa) {
-      const taxaFixaVal = obterVal(emp, 'taxa_fixa', 'taxafixa', 'val_taxa_fixa');
-      const taxaServicoVal = obterVal(emp, 'taxa_servico', 'taxaservico', 'taxa');
-      const tipoTaxaVal = obterVal(emp, 'tipo_taxa_servico', 'tipotaxaservico', 'tipo_taxa');
-
-      const qMinVal = obterVal(emp, 'quant_min', 'qtd_min', 'quantidade_minima', 'coop_qmin');
-      const qMaxVal = obterVal(emp, 'quant_max', 'qtd_max', 'quantidade_maxima', 'coop_qmax');
-      const qGeral = obterVal(emp, 'quantidade', 'qtd', 'quant');
-
-      const pMinVal = obterVal(emp, 'peso_min', 'peso_minimo', 'coop_pmin');
-      const pMaxVal = obterVal(emp, 'peso_max', 'peso_maximo', 'coop_pmax');
-      const pGeral = obterVal(emp, 'peso', 'peso_total');
-
-      const servicosVal = obterVal(emp, 'servicos', 'servicos_prestados');
-      const logisticaVal = obterVal(emp, 'logistica', 'capacidade_coleta');
-      const atuacaoVal = obterVal(emp, 'atuacao_principal', 'area_atuacao');
-      const infoAddVal = obterVal(emp, 'info_adicionais', 'info_add');
-
-      let qtdTextoModal = 'Não informada';
-      if (qMinVal !== null || qMaxVal !== null) {
-        if (qMinVal !== null && qMaxVal !== null) qtdTextoModal = `${qMinVal} un - ${qMaxVal} un`;
-        else if (qMinVal !== null) qtdTextoModal = `Mín: ${qMinVal} un`;
-        else qtdTextoModal = `Máx: ${qMaxVal} un`;
-      } else if (qGeral !== null) {
-        qtdTextoModal = formatarQtdProd(qGeral) || `${qGeral}`;
-      }
-
-      let pesoTextoModal = 'Não informado';
-      if (pMinVal !== null || pMaxVal !== null) {
-        if (pMinVal !== null && pMaxVal !== null) pesoTextoModal = `${pMinVal} kg - ${pMaxVal} kg`;
-        else if (pMinVal !== null) pesoTextoModal = `Mín: ${pMinVal} kg`;
-        else pesoTextoModal = `Máx: ${pMaxVal} kg`;
-      } else if (pGeral !== null) {
-        pesoTextoModal = formatarPesoProd(pGeral) || `${pGeral}`;
-      }
+      const infoCoop = obterCamposCompletosCoop(emp);
 
       tagsContainer.innerHTML = `
         <div style="background:#f8fafc; padding:18px; border-radius:12px; border:1px solid #e2e8f0; width:100%;">
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; font-size:0.88rem; color:#1e293b;">
-            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TAXA FIXA</span><div style="font-weight:700; color:#15803d;">${formatarMoeda(taxaFixaVal)}</div></div>
-            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TAXA DE SERVIÇO</span><div style="font-weight:700; color:#15803d;">${formatarMoeda(taxaServicoVal)}</div></div>
-            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TIPO DE COBRANÇA</span><div style="font-weight:700; color:#334155;">${formatarExibicao(tipoTaxaVal)}</div></div>
-            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">QUANTIDADE</span><div style="font-weight:700; color:#334155;">${qtdTextoModal}</div></div>
-            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">FAIXA DE PESO</span><div style="font-weight:700; color:#334155;">${pesoTextoModal}</div></div>
-            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">ATUAÇÃO PRINCIPAL</span><div style="font-weight:700; color:#334155;">${formatarExibicao(atuacaoVal)}</div></div>
-            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">SERVIÇOS PRESTADOS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(servicosVal)}</div></div>
-            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">LOGÍSTICA & COLETA</span><div style="font-weight:700; color:#334155;">${formatarExibicao(logisticaVal)}</div></div>
-            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">INFORMAÇÕES ADICIONAIS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoAddVal)}</div></div>
+            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TAXA FIXA</span><div style="font-weight:700; color:#15803d;">${formatarMoeda(infoCoop.taxaFixaVal)}</div></div>
+            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TAXA DE SERVIÇO</span><div style="font-weight:700; color:#15803d;">${formatarMoeda(infoCoop.taxaServicoVal)}</div></div>
+            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TAXA DE TRIAGEM</span><div style="font-weight:700; color:#15803d;">${formatarMoeda(infoCoop.taxaTriagemVal)}</div></div>
+            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">CATEGORIA / MATERIAL</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.categoriaMatVal)}</div></div>
+            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TIPO DE COBRANÇA</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.tipoTaxaVal)}</div></div>
+            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">QUANTIDADE</span><div style="font-weight:700; color:#334155;">${infoCoop.qtdTexto}</div></div>
+            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">FAIXA DE PESO</span><div style="font-weight:700; color:#334155;">${infoCoop.pesoTexto}</div></div>
+            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">ATUAÇÃO PRINCIPAL</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.atuacaoVal)}</div></div>
+            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">SERVIÇOS PRESTADOS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.servicosVal)}</div></div>
+            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">LOGÍSTICA & COLETA</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.logisticaVal)}</div></div>
+            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">INFORMAÇÕES ADICIONAIS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.infoAddVal)}</div></div>
           </div>
         </div>
         ${montarBlocoCertificadoModalHTML(emp, true)}
