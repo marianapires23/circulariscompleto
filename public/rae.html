@@ -1,3 +1,7 @@
+
+metricas-atualizado.html
+
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2055,8 +2059,9 @@ window.API_BASE_URL = API_BASE_URL;
                   <th>Cooperativa</th>
                   <th>Taxa Fixa</th>
                   <th>Tipo de Cobrança</th>
-                  <th>Distância Estimada</th>
                   <th>Custo Total Estimado</th>
+                  <th>Comparação / Economia</th>
+                  <th>Distância Estimada</th>
                   <th>Score</th>
                   <th>Ação</th>
                 </tr>
@@ -2076,14 +2081,18 @@ window.API_BASE_URL = API_BASE_URL;
                     ? `<div style="font-size:0.68rem; color:#15803d; font-weight:800; margin-top:2px;">+${c.pontosBonus} bônus</div>`
                     : '';
 
+                  const gastoRefCoop = obterGastoAntigoUsuario(c);
+                  const custoEstCoop = Number(c.custoTotalCalculado) || 0;
+
                   return `
                     <tr style="${idx === 0 ? 'background-color: #f0fdf4;' : ''}">
                       <td><strong>#${idx + 1}</strong></td>
                       <td><strong>${c.nome}</strong></td>
                       <td>${formatarMoedaBR(c.taxaFixa)}</td>
                       <td>${c.tipoCobranca}</td>
+                      <td><strong style="color:#15803d;">${formatarMoedaBR(custoEstCoop)}</strong></td>
+                      <td>${montarCelulaComparacaoEconomia(gastoRefCoop, custoEstCoop)}</td>
                       <td>${c.distanciaKm} km</td>
-                      <td><strong style="color:#15803d;">${formatarMoedaBR(c.custoTotalCalculado)}</strong></td>
                       <td>
                         <span style="background: #e8f5e9; color: #1b4d3e; padding: 4px 8px; border-radius: 4px; font-weight: bold; display:inline-block;">${c.scoreFinal ?? 100} pts</span>
                         ${bonusTag}
