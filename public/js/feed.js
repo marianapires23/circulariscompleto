@@ -595,6 +595,117 @@ function aplicarFiltrosEOrdenacao() {
   renderizarPostsEmpresas(resultado);
 }
 
+function obterQuantidadeCertificadosBanco(emp) {
+  if (!emp || typeof emp !== 'object') return 0;
+
+  // 1) Arrays vindos do banco de dados
+  const listasCertificados = [
+    emp.certificados,
+    emp.certificacoes,
+    emp.documentos_certificados,
+    emp.arquivos_certificados,
+    emp.lista_certificados
+  ];
+
+  for (const lista of listasCertificados) {
+    if (Array.isArray(lista)) {
+      const validos = lista.filter(item => {
+        if (!item) return false;
+        if (typeof item === 'string') return item.trim() !== '' && item.trim().toLowerCase() !== 'null';
+        if (typeof item === 'object') {
+          return Boolean(
+            item.url || item.arquivo || item.nome || item.nome_arquivo ||
+            item.titulo || item.certificado || item.id || item.caminho || item.file_url
+          );
+        }
+        return true;
+      });
+      if (validos.length > 0) return validos.length;
+    } else if (typeof lista === 'string' && lista.trim() !== '') {
+      try {
+        const parsed = JSON.parse(lista);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed.length;
+      } catch (_) {
+        const itensSeparados = lista.split(',').map(s => s.trim()).filter(Boolean);
+        if (itensSeparados.length > 0) return itensSeparados.length;
+      }
+    }
+  }
+
+  // 2) Campos numéricos de contagem vindos do banco
+  const camposContagem = [
+    emp.qtd_certificados,
+    emp.quantidade_certificados,
+    emp.total_certificados,
+    emp.certificados_count,
+    emp.num_certificados
+  ];
+  for (const campo of camposContagem) {
+    if (campo !== undefined && campo !== null && String(campo).trim() !== '') {
+      const num = Number(campo);
+      if (!Number.isNaN(num) && num > 0) return Math.floor(num);
+    }
+  }
+
+  // 3) Campos unitários vindos do banco (ex.: certificado, certificado_url, arquivo_certificado)
+  const camposUnicos = [
+    emp.certificado,
+    emp.certificado_url,
+    emp.url_certificado,
+    emp.arquivo_certificado,
+    emp.certificado_arquivo,
+    emp.possui_certificado
+  ];
+  for (const unico of camposUnicos) {
+    if (unico === true) return 1;
+    if (typeof unico === 'string') {
+      const limpo = unico.trim();
+      if (limpo && !['false', 'null', 'undefined', '0', 'nao', 'não'].includes(limpo.toLowerCase())) {
+        return 1;
+      }
+    }
+  }
+
+  return 0;
+}
+
+function montarSeloCertificadoCoopHTML(emp, ehCooperativa) {
+  if (!ehCooperativa) return '';
+
+  const totalCertificados = obterQuantidadeCertificadosBanco(emp);
+  if (totalCertificados <= 0) return '';
+
+  const rotulo = totalCertificados > 2
+    ? `Certificação atrelada • ${totalCertificados} certificados`
+    : 'Certificação atrelada';
+
+  return `
+    <span class="badge-certificado-coop" style="background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; padding:4px 10px; border-radius:20px; font-size:0.72rem; font-weight:800; display:inline-flex; align-items:center; gap:5px;">
+      <i class="fa-solid fa-certificate"></i> ${rotulo}
+    </span>
+  `;
+}
+
+function montarBlocoCertificadoModalHTML(emp, ehCooperativa) {
+  if (!ehCooperativa) return '';
+
+  const totalCertificados = obterQuantidadeCertificadosBanco(emp);
+  if (totalCertificados <= 0) return '';
+
+  const descricaoQtd = totalCertificados > 2
+    ? `Esta cooperativa possui certificação atrelada com <strong>${totalCertificados} certificados</strong> registrados no banco.`
+    : `Esta cooperativa possui <strong>certificação atrelada</strong> registrada no banco.`;
+
+  return `
+    <div style="margin-top: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; color: #065f46;">
+      <div style="font-weight: 800; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+        <i class="fa-solid fa-certificate"></i> CERTIFICAÇÃO ATRELADA
+      </div>
+      <div>${descricaoQtd}</div>
+    </div>
+  `;
+}
+
 function renderizarPostsEmpresas(lista) {
   const feedGrid = document.getElementById('feedGridContainer') || document.querySelector('.feed-grid');
   if (!feedGrid) return;
@@ -649,6 +760,8 @@ function renderizarPostsEmpresas(lista) {
            <i class="fa-solid fa-handshake"></i> ${parceriasEmp.length > 1 ? `${parceriasEmp.length} PARCERIAS QR` : 'PARCERIA ATIVA'}
          </span>`
       : '';
+
+    const seloCertificadoCoop = montarSeloCertificadoCoopHTML(emp, ehCooperativa);
 
     let subpostsHTML = '';
 
@@ -737,6 +850,7 @@ function renderizarPostsEmpresas(lista) {
         </div>
         
         <div class="company-header-actions">
+          ${seloCertificadoCoop}
           ${seloParceriaHeader}
           <span class="company-category-badge">${tipoFormatado.toUpperCase()}</span>
           <button type="button" class="btn-favorito-empresa ${isFavorito ? 'favoritado' : ''}" onclick="toggleFavoritoEmpresa(event, this, '${idEmpresaUnico}')">
@@ -887,6 +1001,7 @@ function abrirModalSubproduto(empIndex, prodIndex) {
             <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">INFORMAÇÕES ADICIONAIS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoAddVal)}</div></div>
           </div>
         </div>
+        ${montarBlocoCertificadoModalHTML(emp, true)}
         ${blocoParceriasModal}
       `;
     } else {

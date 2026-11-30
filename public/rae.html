@@ -1245,7 +1245,7 @@ window.API_BASE_URL = API_BASE_URL;
       const wDist = somaPesos > 0 ? pDist / somaPesos : 0;
       const wAval = somaPesos > 0 ? pAval / somaPesos : 0;
 
-      const precos = grupo.map(i => Number(i.precoUnitario) || 0);
+      const precos = grupo.map(i => Number(i.orcamentoTotal ?? i.precoUnitario) || 0);
       const dists = grupo.map(i => Number(i.distanciaKm) || 0);
       const avals = grupo.map(i => Number(i.avaliacao) || 0);
 
@@ -1256,7 +1256,7 @@ window.API_BASE_URL = API_BASE_URL;
       const minAval = Math.min(...avals);
       const maxAval = Math.max(...avals);
 
-      const pAtual = Number(emp.precoUnitario) || 0;
+      const pAtual = Number(emp.orcamentoTotal ?? emp.precoUnitario) || 0;
       const dAtual = Number(emp.distanciaKm) || 0;
       const aAtual = Number(emp.avaliacao) || 0;
 
