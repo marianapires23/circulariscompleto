@@ -994,49 +994,62 @@ app.post("/api/metricas/enviar-email", async (req, res) => {
       });
     }
 
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (!resendApiKey) {
       return res.status(500).json({
-        erro: "Configure SMTP_HOST, SMTP_USER e SMTP_PASS no arquivo .env.",
+        erro: "Configure RESEND_API_KEY nas variáveis de ambiente do servidor.",
       });
     }
 
-    const porta = Number(process.env.SMTP_PORT) || 587;
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: porta,
-      secure: porta === 465,
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+    const remetente =
+      process.env.MAIL_FROM || "CirculaRis <onboarding@resend.dev>";
+
+    const htmlEmail = `
+      <div style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.5;">
+        <h2>CirculaRis — Proposta e Relatório de Métricas</h2>
+        <p><strong>Remetente:</strong> ${nomeEmpresa || "CirculaRis"}</p>
+        <p><strong>Indústria / Parceiro:</strong> ${nomeFinalAlvo}</p>
+        <p>${resumoMetricas || ""}</p>
+        <p>
+          <strong>Gasto no perfil:</strong> ${Number(gastoRealUsuario || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}<br>
+          <strong>Novo gasto:</strong> ${Number(valorEstimadoSistema || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}<br>
+          <strong>Economia:</strong> ${Number(economiaCalculada || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+        </p>
+      </div>
+    `;
+
+    const respostaResend = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${resendApiKey}`,
       },
+      body: JSON.stringify({
+        from: remetente,
+        to: [emailFinal],
+        subject: `Proposta e Métricas - CirculaRis${nomeFinalAlvo ? ` & ${nomeFinalAlvo}` : ""}`,
+        html: htmlEmail,
+      }),
     });
 
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
-      to: emailFinal,
-      subject: `Proposta e Métricas - CirculaRis${nomeFinalAlvo ? ` & ${nomeFinalAlvo}` : ""}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.5;">
-          <h2>CirculaRis — Proposta e Relatório de Métricas</h2>
-          <p><strong>Remetente:</strong> ${nomeEmpresa || "CirculaRis"}</p>
-          <p><strong>Indústria / Parceiro:</strong> ${nomeFinalAlvo}</p>
-          <p>${resumoMetricas || ""}</p>
-          <p>
-            <strong>Gasto no perfil:</strong> ${Number(gastoRealUsuario || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}<br>
-            <strong>Novo gasto:</strong> ${Number(valorEstimadoSistema || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}<br>
-            <strong>Economia:</strong> ${Number(economiaCalculada || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-          </p>
-        </div>
-      `,
-    });
+    const dadosResend = await respostaResend.json().catch(() => ({}));
 
-    return res.json({ mensagem: `E-mail enviado para ${emailFinal}!` });
+    if (!respostaResend.ok) {
+      console.error("Erro retornado pelo Resend:", dadosResend);
+      return res.status(500).json({
+        erro: dadosResend.message || "Falha ao enviar e-mail pela API HTTPS.",
+      });
+    }
+
+    return res.json({
+      mensagem: `E-mail enviado para ${emailFinal}!`,
+      id: dadosResend.id,
+    });
   } catch (err) {
     console.error("Erro em POST /api/metricas/enviar-email:", err);
-    return res.status(500).json({ erro: err.message || "Erro interno ao enviar e-mail." });
+    return res
+      .status(500)
+      .json({ erro: err.message || "Erro interno ao enviar e-mail." });
   }
 });
 
