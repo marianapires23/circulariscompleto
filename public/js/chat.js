@@ -1,5 +1,4 @@
-const API_BASE_URL = "https://circulariscompleto.onrender.com";
-document.addEventListener("DOMContentLoaded", () => {
+window.API_BASE_URL = window.API_BASE_URL || "https://circulariscompleto.onrender.com";document.addEventListener("DOMContentLoaded", () => {
   const btnOpenChat = document.getElementById("btnOpenChat");
   const btnCloseChat = document.getElementById("btnCloseChat");
   const chatContainer = document.getElementById("chatContainer");
