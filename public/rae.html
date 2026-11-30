@@ -1082,12 +1082,12 @@ window.API_BASE_URL = API_BASE_URL;
     }
 
     function obterGastoAntigoUsuario(item = null) {
-      if (item && item.empId) {
-        const idAlvo = String(item.empId).trim();
-        if (gastoPorPerfilId[idAlvo] !== undefined && Number(gastoPorPerfilId[idAlvo]) > 0) {
-          return Number(gastoPorPerfilId[idAlvo]);
-        }
+      if (Number(gastoPerfilLogadoAtual) > 0) {
+        return Number(gastoPerfilLogadoAtual);
       }
+
+      const gastoStorage = extrairGastoDeObjeto(usuarioLogado);
+      if (gastoStorage > 0) return gastoStorage;
 
       if (item && item.gastoAntigo !== undefined && item.gastoAntigo !== null && item.gastoAntigo !== "") {
         const vItem = Number(item.gastoAntigo);
@@ -1178,6 +1178,36 @@ window.API_BASE_URL = API_BASE_URL;
       } catch (_) {}
 
       return 0;
+    }
+
+    let gastoPerfilLogadoAtual = 0;
+
+    async function buscarGastoPerfilLogado() {
+      const gastoStorage = extrairGastoDeObjeto(usuarioLogado);
+      if (gastoStorage > 0) {
+        gastoPerfilLogadoAtual = gastoStorage;
+      }
+
+      if (!idusuario) return gastoPerfilLogadoAtual;
+
+      try {
+        let resp = await fetch(`${API_BASE_URL}/api/perfil?id_usu=${encodeURIComponent(idusuario)}`);
+        if (!resp.ok) {
+          resp = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idusuario)}`);
+        }
+        if (resp.ok) {
+          const dados = await resp.json();
+          const perfilObj = Array.isArray(dados)
+            ? dados.find(p => String(p.id_usu || p.id_usuario || p.id) === String(idusuario)) || dados[0]
+            : (dados.usuario || dados.empresa || dados.perfil || dados);
+          const gastoApi = extrairGastoDeObjeto(perfilObj);
+          if (gastoApi > 0) {
+            gastoPerfilLogadoAtual = gastoApi;
+          }
+        }
+      } catch (_) {}
+
+      return gastoPerfilLogadoAtual;
     }
 
     function obterChaveLinhaIndustria(emp, index = 0) {
@@ -1661,8 +1691,8 @@ window.API_BASE_URL = API_BASE_URL;
             ? Number(ptsId)
             : (ptsEmp !== undefined ? Number(ptsEmp) : (Number(emp.pontosBonus) || 0)));
 
-        const gastoIndividual = emp.empId && gastoPorPerfilId[String(emp.empId)]
-          ? Number(gastoPorPerfilId[String(emp.empId)])
+        const gastoIndividual = gastoPerfilLogadoAtual > 0
+          ? Number(gastoPerfilLogadoAtual)
           : emp.gastoAntigo;
 
         return {
@@ -1748,6 +1778,7 @@ window.API_BASE_URL = API_BASE_URL;
 
       idusuario = obterUsuarioAtualId();
       const tipoConfirmadoUrl = verificarParametrosConfirmacaoURL();
+      const gastoPerfilLogado = await buscarGastoPerfilLogado();
 
       if (!idusuario) {
         empresasGlobais = [];
@@ -1836,12 +1867,7 @@ window.API_BASE_URL = API_BASE_URL;
           }
 
           const gastoItem = extrairGastoDeObjeto(item);
-          const gastoDoPerfil = empIdResolvido && gastoPorPerfilId[empIdResolvido]
-            ? Number(gastoPorPerfilId[empIdResolvido])
-            : 0;
-          const gastoFinalLinha = gastoDoPerfil > 0
-            ? gastoDoPerfil
-            : (gastoItem > 0 ? gastoItem : null);
+          const gastoFinalLinha = gastoPerfilLogado > 0 ? gastoPerfilLogado : (gastoItem > 0 ? gastoItem : null);
 
           return {
             id: item.id_solicitacao || item.id || idx,
