@@ -893,10 +893,11 @@ function renderizarPostsEmpresas(lista) {
     const ehCooperativa = t === 'cooperativa' || (t.includes('coop') && !t.includes('indus'));
     const tipoFormatado = ehCooperativa ? 'Cooperativa' : 'Indústria';
 
-   
     const infoAdd = emp.info_adicionais || emp.info_add || '';
 
-   
+    const subheadAtuacao = atuacao
+      ? `<div style="font-size: 0.78rem; font-weight: 700; color: #166534; margin-top: 2px;"><i class="fa-solid fa-briefcase"></i> ${atuacao}</div>`
+      : '';
 
     const produtosArray = obterProdutosArray(emp.produtos);
     const carouselId = `carousel_${realEmpIndex}`;
@@ -1150,13 +1151,12 @@ function abrirModalSubproduto(empIndex, prodIndex) {
         ${blocoParceriasModal}
       `;
     } else {
-      
       const infoAddVal = obterVal(emp, 'info_adicionais', 'info_add');
 
       tagsContainer.innerHTML = `
         <div style="background:#f8fafc; padding:18px; border-radius:12px; border:1px solid #e2e8f0; width:100%;">
           <div style="display:grid; grid-template-columns: 1fr; gap:12px; font-size:0.88rem; color:#1e293b;">
-           
+            
             <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">INFORMAÇÕES ADICIONAIS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoAddVal)}</div></div>
           </div>
         </div>
