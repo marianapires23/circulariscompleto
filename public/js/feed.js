@@ -748,7 +748,6 @@ function obterCamposCompletosCoop(emp) {
 
   const servicosVal = obterVal(emp, 'servicos', 'servicos_prestados');
   const logisticaVal = obterVal(emp, 'logistica', 'capacidade_coleta');
-  const atuacaoVal = obterVal(emp, 'atuacao_principal', 'area_atuacao');
   const infoAddVal = obterVal(emp, 'info_adicionais', 'info_add');
 
   let qtdTexto = 'Não informada';
@@ -779,7 +778,6 @@ function obterCamposCompletosCoop(emp) {
     pesoTexto,
     servicosVal,
     logisticaVal,
-    atuacaoVal,
     infoAddVal
   };
 }
@@ -895,12 +893,10 @@ function renderizarPostsEmpresas(lista) {
     const ehCooperativa = t === 'cooperativa' || (t.includes('coop') && !t.includes('indus'));
     const tipoFormatado = ehCooperativa ? 'Cooperativa' : 'Indústria';
 
-    const atuacao = emp.atuacao_principal || emp.area_atuacao || '';
+   
     const infoAdd = emp.info_adicionais || emp.info_add || '';
 
-    const subheadAtuacao = atuacao
-      ? `<div style="font-size: 0.78rem; font-weight: 700; color: #166534; margin-top: 2px;"><i class="fa-solid fa-briefcase"></i> ${atuacao}</div>`
-      : '';
+   
 
     const produtosArray = obterProdutosArray(emp.produtos);
     const carouselId = `carousel_${realEmpIndex}`;
@@ -1144,7 +1140,7 @@ function abrirModalSubproduto(empIndex, prodIndex) {
             <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">TIPO DE COBRANÇA</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.tipoTaxaVal)}</div></div>
             <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">QUANTIDADE</span><div style="font-weight:700; color:#334155;">${infoCoop.qtdTexto}</div></div>
             <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">FAIXA DE PESO</span><div style="font-weight:700; color:#334155;">${infoCoop.pesoTexto}</div></div>
-            <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">ATUAÇÃO PRINCIPAL</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.atuacaoVal)}</div></div>
+            
             <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">SERVIÇOS PRESTADOS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.servicosVal)}</div></div>
             <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">LOGÍSTICA & COLETA</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.logisticaVal)}</div></div>
             <div style="grid-column: span 2;"><span style="font-size:0.72rem; font-weight:800; color:#64748b;">INFORMAÇÕES ADICIONAIS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoCoop.infoAddVal)}</div></div>
@@ -1154,13 +1150,13 @@ function abrirModalSubproduto(empIndex, prodIndex) {
         ${blocoParceriasModal}
       `;
     } else {
-      const atuacaoVal = obterVal(emp, 'atuacao_principal', 'area_atuacao');
+      
       const infoAddVal = obterVal(emp, 'info_adicionais', 'info_add');
 
       tagsContainer.innerHTML = `
         <div style="background:#f8fafc; padding:18px; border-radius:12px; border:1px solid #e2e8f0; width:100%;">
           <div style="display:grid; grid-template-columns: 1fr; gap:12px; font-size:0.88rem; color:#1e293b;">
-            <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">ATUAÇÃO PRINCIPAL</span><div style="font-weight:700; color:#334155;">${formatarExibicao(atuacaoVal)}</div></div>
+           
             <div><span style="font-size:0.72rem; font-weight:800; color:#64748b;">INFORMAÇÕES ADICIONAIS</span><div style="font-weight:700; color:#334155;">${formatarExibicao(infoAddVal)}</div></div>
           </div>
         </div>
