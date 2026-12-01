@@ -1,3 +1,7 @@
+
+metricas-atualizado.html
+
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -11,8 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-    <link rel="icon" type="image/png" href="img/circularis.png" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>  <link rel="icon" type="image/png" href="img/circularis.png" />
 
 
   <style>
@@ -383,6 +386,30 @@
       background: #082c6d;
     }
 
+    /* Botão QR Code / RA */
+    .btn-ar-grafico {
+      margin-top: 12px;
+      width: 100%;
+      background: linear-gradient(135deg, #071f18, #1b5e20);
+      color: #ffffff;
+      border: 1px solid rgba(101, 214, 155, 0.45);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-ar-grafico:hover {
+      background: linear-gradient(135deg, #0f4033, #2e7d32);
+      transform: translateY(-1px);
+    }
+
     /* Área do Dashboard Escura */
     .content-section {
       background-color: var(--bg-main);
@@ -507,6 +534,44 @@
       transition: background 0.2s;
     }
     .btn-excluir-linha:hover { background: #fecaca; }
+
+    /* Popup personalizado de confirmação do envio de e-mail */
+    .email-feedback-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 2rem;
+    }
+
+    .email-feedback-message {
+      color: #64748b;
+      font-size: .92rem;
+      line-height: 1.6;
+      margin: 10px 0 22px;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-feedback-ok {
+      background: linear-gradient(135deg, #0f4033, #2e7d32);
+      color: #fff;
+      border: 0;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 130px;
+    }
+
+    .btn-feedback-ok:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
 
     /* Modais */
     .modal-overlay {
@@ -735,11 +800,11 @@
     </main>
   </div>
 
-  <!-- MODAL 1: ENVIAR PROPOSTA / RELATÓRIO POR E-MAIL (MAILTO) -->
+  <!-- MODAL 1: ENVIAR PROPOSTA / RELATÓRIO POR E-MAIL -->
   <div class="modal-overlay" id="modal-parceria">
     <div class="modal-box" style="text-align:left;">
       <h3>📧 Propor Parceria por E-mail</h3>
-      <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">Insira o e-mail de contacto para abrir seu aplicativo de e-mail com a proposta:</p>
+      <p style="font-size: 0.85rem; color: #666; margin-bottom: 12px;">Insira o e-mail de contacto para enviar a proposta:</p>
 
       <label style="font-weight:bold; font-size:0.8rem;">Empresa / Cooperativa Alvo:</label>
       <input type="text" id="email-empresa-nome" readonly>
@@ -754,13 +819,29 @@
     </div>
   </div>
 
+  <!-- POPUP PERSONALIZADO: CONFIRMAÇÃO DO ENVIO DO E-MAIL -->
+  <div class="modal-overlay" id="modal-feedback-email" role="dialog" aria-modal="true" aria-labelledby="feedback-email-titulo">
+    <div class="modal-box">
+      <div class="email-feedback-icon" id="feedback-email-icone">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 id="feedback-email-titulo">E-mail enviado com sucesso!</h3>
+      <p class="email-feedback-message" id="feedback-email-mensagem">
+        Sua proposta foi enviada ao destinatário.
+      </p>
+      <div class="modal-actions">
+        <button class="btn-feedback-ok" id="btn-feedback-email-ok" onclick="confirmarFeedbackEmail()">Continuar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 2: PERGUNTAR SE O ACORDO FOI FECHADO -->
   <div class="modal-overlay" id="modal-pergunta-acordo">
     <div class="modal-box">
       <div style="font-size:2.5rem; margin-bottom:10px;">🤝</div>
       <h3>Proposta Preparada!</h3>
       <p style="font-size:0.9rem; color:#555; margin: 10px 0 20px 0;">
-        Seu cliente de e-mail foi acionado.<br><b>A parceria/acordo foi fechada com sucesso?</b>
+        Sua proposta foi enviada.<br><b>A parceria/acordo foi fechada com sucesso?</b>
       </p>
       <div class="modal-actions">
         <button class="btn-close" onclick="fecharModal('modal-pergunta-acordo')">Não, em negociação</button>
@@ -788,12 +869,12 @@
     </div>
   </div>
 
-  <!-- MODAL 4: EXIBIÇÃO DO QR CODE -->
+  <!-- MODAL 4: EXIBIÇÃO DO QR CODE DO PEDIDO (+10 PTS) -->
   <div class="modal-overlay" id="modal-qrcode">
     <div class="modal-box">
       <h3>📱 QR Code de Validação da Carga</h3>
       <p style="font-size: 0.85rem; color: #666; margin-top:5px;">
-        Validação de entrega/coleta e pontuação no Ranking Circularis.
+        Validação de entrega/coleta e pontuação (+10 pts) no Ranking Circularis.
       </p>
 
       <div id="box-agendado-futuro" style="display: none;">
@@ -815,7 +896,27 @@
     </div>
   </div>
 
+  <!-- MODAL 5: QR CODE PARA ABRIR PÁGINA 3D / RA NO GITHUB -->
+  <div class="modal-overlay" id="modal-ra-celular">
+    <div class="modal-box">
+      <h3>📱 QR Code • Gráfico 3D (RA)</h3>
+      <p id="ra-qr-subtitulo" style="font-size: 0.85rem; color: #555; margin-top: 6px;">
+        Escaneie com a câmera do celular para abrir o gráfico em 3D interativo.
+      </p>
+
+      <div id="ra-qrcode-container" style="display:flex; justify-content:center; margin: 18px 0;"></div>
+
+      <div class="modal-actions">
+        <button class="btn-close" onclick="fecharModal('modal-ra-celular')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const API_BASE_URL = "[https://circulariscompleto.onrender.com](https://circulariscompleto.onrender.com)";
+    const URL_PAGINA_GITHUB_RA = "https://marianapires23.github.io/ra/";
+    const URL_PAGINA_QR_PEDIDO = "https://marianapires23.github.io/circularis/";
+
     function toggleSidebar() {
       if (window.innerWidth <= 768) {
         document.body.classList.toggle('sidebar-open');
@@ -876,7 +977,8 @@
 
     let idusuario = obterUsuarioAtualId();
     const usuarioLogado = obterObjetoUsuarioStorage();
-    let gastoPorPerfilId = {}; // Mapa individualizado: { [id_usu]: valorGasto }
+    let gastoPorPerfilId = {};
+    window.graficosPorProduto = window.graficosPorProduto || {};
 
     function obterNomeContaAtual() {
       const obj = obterObjetoUsuarioStorage();
@@ -940,6 +1042,7 @@
     let empresaSelecionadaIndex = null;
     let tipoAlvoSelecionado = 'industria';
     let dataAgendadaGlobal = "";
+    let payloadAtualRACelular = null;
 
     function extrairGastoDeObjeto(obj) {
       if (!obj || typeof obj !== 'object') return 0;
@@ -981,14 +1084,13 @@
       return 0;
     }
 
-    // Busca o gasto salvo especificamente no perfil daquela indústria/fornecedor (empId)
     function obterGastoAntigoUsuario(item = null) {
-      if (item && item.empId) {
-        const idAlvo = String(item.empId).trim();
-        if (gastoPorPerfilId[idAlvo] !== undefined && Number(gastoPorPerfilId[idAlvo]) > 0) {
-          return Number(gastoPorPerfilId[idAlvo]);
-        }
+      if (Number(gastoPerfilLogadoAtual) > 0) {
+        return Number(gastoPerfilLogadoAtual);
       }
+
+      const gastoStorage = extrairGastoDeObjeto(usuarioLogado);
+      if (gastoStorage > 0) return gastoStorage;
 
       if (item && item.gastoAntigo !== undefined && item.gastoAntigo !== null && item.gastoAntigo !== "") {
         const vItem = Number(item.gastoAntigo);
@@ -1061,9 +1163,9 @@
       }
 
       try {
-        let resp = await fetch(`/api/perfil/${encodeURIComponent(idStr)}`);
+        let resp = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idStr)}`);
         if (!resp.ok) {
-          resp = await fetch(`/api/perfil?id_usu=${encodeURIComponent(idStr)}`);
+          resp = await fetch(`${API_BASE_URL}/api/perfil?id_usu=${encodeURIComponent(idStr)}`);
         }
         if (resp.ok) {
           const dados = await resp.json();
@@ -1079,6 +1181,36 @@
       } catch (_) {}
 
       return 0;
+    }
+
+    let gastoPerfilLogadoAtual = 0;
+
+    async function buscarGastoPerfilLogado() {
+      const gastoStorage = extrairGastoDeObjeto(usuarioLogado);
+      if (gastoStorage > 0) {
+        gastoPerfilLogadoAtual = gastoStorage;
+      }
+
+      if (!idusuario) return gastoPerfilLogadoAtual;
+
+      try {
+        let resp = await fetch(`${API_BASE_URL}/api/perfil?id_usu=${encodeURIComponent(idusuario)}`);
+        if (!resp.ok) {
+          resp = await fetch(`${API_BASE_URL}/api/perfil/${encodeURIComponent(idusuario)}`);
+        }
+        if (resp.ok) {
+          const dados = await resp.json();
+          const perfilObj = Array.isArray(dados)
+            ? dados.find(p => String(p.id_usu || p.id_usuario || p.id) === String(idusuario)) || dados[0]
+            : (dados.usuario || dados.empresa || dados.perfil || dados);
+          const gastoApi = extrairGastoDeObjeto(perfilObj);
+          if (gastoApi > 0) {
+            gastoPerfilLogadoAtual = gastoApi;
+          }
+        }
+      } catch (_) {}
+
+      return gastoPerfilLogadoAtual;
     }
 
     function obterChaveLinhaIndustria(emp, index = 0) {
@@ -1106,23 +1238,81 @@
       return null;
     }
 
-    function obterScoreBasePorPosicao(index) {
-      const score = 100 - (index * 10);
-      return score > 10 ? score : 10;
+    function calcularScorePonderadoIndustria(emp, grupo, pesos) {
+      const pPreco = Math.max(0, Number(pesos.preco) || 0);
+      const pDist = Math.max(0, Number(pesos.distancia) || 0);
+      const pAval = Math.max(0, Number(pesos.avaliacao) || 0);
+      const somaPesos = pPreco + pDist + pAval;
+
+      const wPreco = somaPesos > 0 ? pPreco / somaPesos : 0;
+      const wDist = somaPesos > 0 ? pDist / somaPesos : 0;
+      const wAval = somaPesos > 0 ? pAval / somaPesos : 0;
+
+      const precos = grupo.map(i => Number(i.orcamentoTotal ?? i.precoUnitario) || 0);
+      const dists = grupo.map(i => Number(i.distanciaKm) || 0);
+      const avals = grupo.map(i => Number(i.avaliacao) || 0);
+
+      const minPreco = Math.min(...precos);
+      const maxPreco = Math.max(...precos);
+      const minDist = Math.min(...dists);
+      const maxDist = Math.max(...dists);
+      const minAval = Math.min(...avals);
+      const maxAval = Math.max(...avals);
+
+      const pAtual = Number(emp.orcamentoTotal ?? emp.precoUnitario) || 0;
+      const dAtual = Number(emp.distanciaKm) || 0;
+      const aAtual = Number(emp.avaliacao) || 0;
+
+      const scorePreco = maxPreco === minPreco ? 100 : ((maxPreco - pAtual) / (maxPreco - minPreco)) * 100;
+      const scoreDist = maxDist === minDist ? 100 : ((maxDist - dAtual) / (maxDist - minDist)) * 100;
+      const scoreAval = maxAval === minAval ? 100 : ((aAtual - minAval) / (maxAval - minAval)) * 100;
+
+      const basePonderada = somaPesos > 0
+        ? (scorePreco * wPreco) + (scoreDist * wDist) + (scoreAval * wAval)
+        : ((scorePreco + scoreDist + scoreAval) / 3);
+
+      const bonus = Number(emp.pontosBonus) || 0;
+
+      return {
+        ...emp,
+        pontosBonus: bonus,
+        scoreFinal: Number((basePonderada + bonus).toFixed(1))
+      };
     }
 
-    function aplicarScoreFixoComBonus(listaOrdenada) {
-      if (!Array.isArray(listaOrdenada) || listaOrdenada.length === 0) return [];
-      return listaOrdenada.map((item, idx) => {
-        const baseFixa = obterScoreBasePorPosicao(idx);
-        const bonus = Number(item.pontosBonus) || 0;
-        return {
-          ...item,
-          scoreBaseFixo: baseFixa,
-          pontosBonus: bonus,
-          scoreFinal: Number((baseFixa + bonus).toFixed(1))
-        };
-      });
+    function calcularScorePonderadoCooperativa(coop, lista, pesos) {
+      const pPreco = Math.max(0, Number(pesos.preco) || 0);
+      const pDist = Math.max(0, Number(pesos.distancia) || 0);
+      const somaPesos = pPreco + pDist;
+
+      const wPreco = somaPesos > 0 ? pPreco / somaPesos : 0;
+      const wDist = somaPesos > 0 ? pDist / somaPesos : 0;
+
+      const custos = lista.map(c => Number(c.custoTotalCalculado) || 0);
+      const dists = lista.map(c => Number(c.distanciaKm) || 0);
+
+      const minCusto = Math.min(...custos);
+      const maxCusto = Math.max(...custos);
+      const minDist = Math.min(...dists);
+      const maxDist = Math.max(...dists);
+
+      const cAtual = Number(coop.custoTotalCalculado) || 0;
+      const dAtual = Number(coop.distanciaKm) || 0;
+
+      const scorePreco = maxCusto === minCusto ? 100 : ((maxCusto - cAtual) / (maxCusto - minCusto)) * 100;
+      const scoreDist = maxDist === minDist ? 100 : ((maxDist - dAtual) / (maxDist - minDist)) * 100;
+
+      const basePonderada = somaPesos > 0
+        ? (scorePreco * wPreco) + (scoreDist * wDist)
+        : ((scorePreco + scoreDist) / 2);
+
+      const bonus = Number(coop.pontosBonus) || 0;
+
+      return {
+        ...coop,
+        pontosBonus: bonus,
+        scoreFinal: Number((basePonderada + bonus).toFixed(1))
+      };
     }
 
     function exibirToastPontuacao(texto) {
@@ -1484,14 +1674,11 @@
       return { ...anonimo, ...porConta };
     }
 
-    function atualizarRankingCustomizado() {
-      const pPreco = parseFloat(document.getElementById('weight-preco')?.value || 50);
-      const pDist = parseFloat(document.getElementById('weight-distancia')?.value || 30);
-      const pAval = parseFloat(document.getElementById('weight-avaliacao')?.value || 20);
-
-      if (document.getElementById('val-preco')) document.getElementById('val-preco').innerText = pPreco + '%';
-      if (document.getElementById('val-distancia')) document.getElementById('val-distancia').innerText = pDist + '%';
-      if (document.getElementById('val-avaliacao')) document.getElementById('val-avaliacao').innerText = pAval + '%';
+    function obterIndustriasOrdenadasAtuais() {
+      const pPreco = parseFloat(document.getElementById('weight-preco')?.value ?? 50);
+      const pDist = parseFloat(document.getElementById('weight-distancia')?.value ?? 30);
+      const pAval = parseFloat(document.getElementById('weight-avaliacao')?.value ?? 20);
+      const pesos = { preco: pPreco, distancia: pDist, avaliacao: pAval };
 
       const pontosSalvos = obterPontosSalvosConsolidados();
 
@@ -1507,8 +1694,8 @@
             ? Number(ptsId)
             : (ptsEmp !== undefined ? Number(ptsEmp) : (Number(emp.pontosBonus) || 0)));
 
-        const gastoIndividual = emp.empId && gastoPorPerfilId[String(emp.empId)]
-          ? Number(gastoPorPerfilId[String(emp.empId)])
+        const gastoIndividual = gastoPerfilLogadoAtual > 0
+          ? Number(gastoPerfilLogadoAtual)
           : emp.gastoAntigo;
 
         return {
@@ -1526,20 +1713,25 @@
         porProduto[chave].push(emp);
       });
 
+      const agrupadoOrdenado = {};
       let resultadoFinal = [];
-      Object.values(porProduto).forEach(grupo => {
-        resultadoFinal = resultadoFinal.concat(aplicarScoreFixoComBonus(grupo));
+
+      Object.keys(porProduto).forEach(chave => {
+        const grupo = porProduto[chave];
+        const ordenado = grupo
+          .map(emp => calcularScorePonderadoIndustria(emp, grupo, pesos))
+          .sort((a, b) => b.scoreFinal - a.scoreFinal);
+        agrupadoOrdenado[chave] = ordenado;
+        resultadoFinal = resultadoFinal.concat(ordenado);
       });
 
-      renderizarTabelasPorProduto(resultadoFinal);
+      return { resultadoFinal, agrupadoOrdenado };
     }
 
-    function atualizarRankingCooperativas() {
+    function obterCooperativasOrdenadasAtuais() {
       const pPreco = parseFloat(document.getElementById('coop-weight-preco')?.value ?? 60);
       const pDist = parseFloat(document.getElementById('coop-weight-distancia')?.value ?? 40);
-
-      if (document.getElementById('coop-val-preco')) document.getElementById('coop-val-preco').innerText = pPreco + '%';
-      if (document.getElementById('coop-val-distancia')) document.getElementById('coop-val-distancia').innerText = pDist + '%';
+      const pesos = { preco: pPreco, distancia: pDist };
 
       const pontosSalvos = obterPontosSalvosConsolidados();
 
@@ -1554,7 +1746,32 @@
         };
       });
 
-      const calculadas = aplicarScoreFixoComBonus(coopsAtualizadas);
+      return coopsAtualizadas
+        .map(coop => calcularScorePonderadoCooperativa(coop, coopsAtualizadas, pesos))
+        .sort((a, b) => b.scoreFinal - a.scoreFinal);
+    }
+
+    function atualizarRankingCustomizado() {
+      const pPreco = parseFloat(document.getElementById('weight-preco')?.value ?? 50);
+      const pDist = parseFloat(document.getElementById('weight-distancia')?.value ?? 30);
+      const pAval = parseFloat(document.getElementById('weight-avaliacao')?.value ?? 20);
+
+      if (document.getElementById('val-preco')) document.getElementById('val-preco').innerText = pPreco + '%';
+      if (document.getElementById('val-distancia')) document.getElementById('val-distancia').innerText = pDist + '%';
+      if (document.getElementById('val-avaliacao')) document.getElementById('val-avaliacao').innerText = pAval + '%';
+
+      const { resultadoFinal } = obterIndustriasOrdenadasAtuais();
+      renderizarTabelasPorProduto(resultadoFinal);
+    }
+
+    function atualizarRankingCooperativas() {
+      const pPreco = parseFloat(document.getElementById('coop-weight-preco')?.value ?? 60);
+      const pDist = parseFloat(document.getElementById('coop-weight-distancia')?.value ?? 40);
+
+      if (document.getElementById('coop-val-preco')) document.getElementById('coop-val-preco').innerText = pPreco + '%';
+      if (document.getElementById('coop-val-distancia')) document.getElementById('coop-val-distancia').innerText = pDist + '%';
+
+      const calculadas = obterCooperativasOrdenadasAtuais();
       renderizarSecaoCooperativas(calculadas);
     }
 
@@ -1564,6 +1781,7 @@
 
       idusuario = obterUsuarioAtualId();
       const tipoConfirmadoUrl = verificarParametrosConfirmacaoURL();
+      const gastoPerfilLogado = await buscarGastoPerfilLogado();
 
       if (!idusuario) {
         empresasGlobais = [];
@@ -1577,7 +1795,7 @@
       let buscouApiCarrinhoComSucesso = false;
 
       try {
-        const response = await fetch(`/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
+        const response = await fetch(`${API_BASE_URL}/api/carrinho?id_usu=${encodeURIComponent(idusuario)}`);
         if (response.ok) {
           const dadosBanco = await response.json();
           if (Array.isArray(dadosBanco)) {
@@ -1605,7 +1823,7 @@
 
       let todased = [];
       try {
-        const resFeed = await fetch('/api/feed/empresas');
+        const resFeed = await fetch(`${API_BASE_URL}/api/feed/empresas`);
         if (resFeed.ok) {
           const lista = await resFeed.json();
           if (Array.isArray(lista)) todased = lista;
@@ -1614,7 +1832,6 @@
         console.warn("Aviso ao carregar /api/feed/empresas:", e);
       }
 
-      // Monta o mapa individualizado de gasto por perfil (id_usu)
       gastoPorPerfilId = {};
       if (Array.isArray(todased)) {
         todased.forEach((registro) => {
@@ -1653,12 +1870,7 @@
           }
 
           const gastoItem = extrairGastoDeObjeto(item);
-          const gastoDoPerfil = empIdResolvido && gastoPorPerfilId[empIdResolvido]
-            ? Number(gastoPorPerfilId[empIdResolvido])
-            : 0;
-          const gastoFinalLinha = gastoDoPerfil > 0
-            ? gastoDoPerfil
-            : (gastoItem > 0 ? gastoItem : null);
+          const gastoFinalLinha = gastoPerfilLogado > 0 ? gastoPerfilLogado : (gastoItem > 0 ? gastoItem : null);
 
           return {
             id: item.id_solicitacao || item.id || idx,
@@ -1679,7 +1891,6 @@
         })
         .filter((emp, idx) => !excluidasSalvas.includes(obterChaveLinhaIndustria(emp, idx)));
 
-      // Complementa buscando individualmente o perfil de cada empId que ainda não tenha gasto no mapa
       const idsPendentes = Array.from(
         new Set(
           empresasGlobais
@@ -1847,8 +2058,9 @@
                   <th>Cooperativa</th>
                   <th>Taxa Fixa</th>
                   <th>Tipo de Cobrança</th>
-                  <th>Distância Estimada</th>
                   <th>Custo Total Estimado</th>
+                  <th>Comparação / Economia</th>
+                  <th>Distância Estimada</th>
                   <th>Score</th>
                   <th>Ação</th>
                 </tr>
@@ -1868,14 +2080,18 @@
                     ? `<div style="font-size:0.68rem; color:#15803d; font-weight:800; margin-top:2px;">+${c.pontosBonus} bônus</div>`
                     : '';
 
+                  const gastoRefCoop = obterGastoAntigoUsuario(c);
+                  const custoEstCoop = Number(c.custoTotalCalculado) || 0;
+
                   return `
                     <tr style="${idx === 0 ? 'background-color: #f0fdf4;' : ''}">
                       <td><strong>#${idx + 1}</strong></td>
                       <td><strong>${c.nome}</strong></td>
                       <td>${formatarMoedaBR(c.taxaFixa)}</td>
                       <td>${c.tipoCobranca}</td>
+                      <td><strong style="color:#15803d;">${formatarMoedaBR(custoEstCoop)}</strong></td>
+                      <td>${montarCelulaComparacaoEconomia(gastoRefCoop, custoEstCoop)}</td>
                       <td>${c.distanciaKm} km</td>
-                      <td><strong style="color:#15803d;">${formatarMoedaBR(c.custoTotalCalculado)}</strong></td>
                       <td>
                         <span style="background: #e8f5e9; color: #1b4d3e; padding: 4px 8px; border-radius: 4px; font-weight: bold; display:inline-block;">${c.scoreFinal ?? 100} pts</span>
                         ${bonusTag}
@@ -1902,26 +2118,31 @@
             <div style="width: 190px; height: 190px; margin: 0 auto; position: relative;">
               <canvas id="chart-cooperativas"></canvas>
             </div>
+            <button type="button" class="btn-ar-grafico" onclick="abrirQRCodeRACelular(montarPayloadRA('Cooperativas de Coleta', 'cooperativa', obterCooperativasOrdenadasAtuais()))">
+              <i class="fa-solid fa-cube"></i> Gerar QR Code (3D / RA)
+            </button>
           </div>
         </div>
       `;
 
-      setTimeout(() => {
-        renderizarGraficoCooperativas(listaOrdenada);
-      }, 50);
+      renderizarGraficoCooperativas(listaOrdenada);
     }
 
     function renderizarGraficoCooperativas(listaOrdenada = cooperativasGlobais) {
       const canvas = document.getElementById('chart-cooperativas');
       if (!canvas || typeof Chart === 'undefined' || !listaOrdenada.length) return;
 
-      if (window.graficoCooperativas) {
-        window.graficoCooperativas.destroy();
-      }
-
       const labels = listaOrdenada.map(c => c.nome);
-      const scores = listaOrdenada.map(c => Number(c.scoreFinal) || 100);
+      const scores = listaOrdenada.map(c => Number(c.scoreFinal) || 0);
       const cores = listaOrdenada.map(c => c.cor || '#2e7d32');
+
+      if (window.graficoCooperativas) {
+        window.graficoCooperativas.data.labels = labels;
+        window.graficoCooperativas.data.datasets[0].data = scores;
+        window.graficoCooperativas.data.datasets[0].backgroundColor = cores;
+        window.graficoCooperativas.update();
+        return;
+      }
 
       const ctx = canvas.getContext('2d');
       window.graficoCooperativas = new Chart(ctx, {
@@ -1936,6 +2157,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 150 },
           plugins: {
             legend: { position: 'bottom', labels: { font: { size: 9 } } },
             tooltip: {
@@ -1957,6 +2179,7 @@
       if (!containerTabelas) return;
 
       containerTabelas.innerHTML = '';
+      window.graficosPorProduto = {};
 
       if (!idusuario) {
         containerTabelas.innerHTML = '<p style="color:#666; padding:15px 0;">Faça login na sua conta para visualizar os itens do seu carrinho.</p>';
@@ -2053,6 +2276,9 @@
               <div style="width: 190px; height: 190px; margin: 0 auto; position: relative;">
                 <canvas id="${canvasId}"></canvas>
               </div>
+              <button type="button" class="btn-ar-grafico" onclick="abrirRAProdutoPorIndice(${pIndex})">
+                <i class="fa-solid fa-cube"></i> Gerar QR Code (3D / RA)
+              </button>
             </div>
           </div>
         `;
@@ -2109,29 +2335,27 @@
         });
 
         containerTabelas.appendChild(divProduto);
-
-        setTimeout(() => {
-          renderizarGraficoDoProduto(canvasId, empresasDoProduto);
-        }, 50);
+        renderizarGraficoDoProduto(canvasId, empresasDoProduto);
       });
     }
 
     function renderizarGraficoDoProduto(canvasId, empresasDoProduto) {
       const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
+      if (!canvas || typeof Chart === 'undefined') return;
 
       const labels = empresasDoProduto.map(e => e.nome);
-      const scores = empresasDoProduto.map(e => Number(e.scoreFinal) || 100);
+      const scores = empresasDoProduto.map(e => Number(e.scoreFinal) || 0);
       const cores = empresasDoProduto.map(e => e.cor || '#2e7d32');
 
-      if (typeof graficosPorProduto !== 'undefined' && graficosPorProduto[canvasId]) {
-        graficosPorProduto[canvasId].destroy();
+      if (window.graficosPorProduto[canvasId]) {
+        window.graficosPorProduto[canvasId].data.labels = labels;
+        window.graficosPorProduto[canvasId].data.datasets[0].data = scores;
+        window.graficosPorProduto[canvasId].data.datasets[0].backgroundColor = cores;
+        window.graficosPorProduto[canvasId].update();
+        return;
       }
 
       const ctx = canvas.getContext('2d');
-      if (typeof Chart === 'undefined') return;
-      if (typeof graficosPorProduto === 'undefined') window.graficosPorProduto = {};
-
       window.graficosPorProduto[canvasId] = new Chart(ctx, {
         type: 'pie',
         data: {
@@ -2141,11 +2365,126 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 150 },
           plugins: {
             legend: { position: 'bottom', labels: { font: { size: 9 } } }
           }
         }
       });
+    }
+
+    function montarPayloadRA(titulo, tipo, itens) {
+      const itensLimpos = (itens || []).map((item, idx) => {
+        const gastoAntigo = tipo === 'industria' ? obterGastoAntigoUsuario(item) : 0;
+        const comp = tipo === 'industria'
+          ? calcularEconomiaComparada(gastoAntigo, item.orcamentoTotal)
+          : null;
+
+        return {
+          pos: idx + 1,
+          nome: item.nome || 'Parceiro',
+          produto: item.produto || '',
+          score: Number(item.scoreFinal ?? 100),
+          cor: item.cor || ['#0d231a', '#1b4d3e', '#2e7d32', '#52a368', '#0288d1'][idx % 5],
+          distanciaKm: item.distanciaKm ?? 0,
+          avaliacao: item.avaliacao ?? null,
+          valorPrincipalFmt: tipo === 'cooperativa'
+            ? formatarMoedaBR(item.custoTotalCalculado)
+            : formatarMoedaBR(item.orcamentoTotal),
+          detalheExtra: tipo === 'cooperativa'
+            ? `Taxa fixa: ${formatarMoedaBR(item.taxaFixa)} • ${item.tipoCobranca || 'Coleta'}`
+            : (gastoAntigo > 0
+                ? `Economia: ${formatarMoedaBR(comp.economia)} (${comp.percentualEconomia}%) • ⭐ ${item.avaliacao ?? '-'}`
+                : `Preço: ${formatarMoedaBR(item.precoUnitario)}/${item.unidade || 'kg'} • ⭐ ${item.avaliacao ?? '-'}`)
+        };
+      });
+
+      return { titulo, tipo, itens: itensLimpos };
+    }
+
+    function abrirRAProdutoPorIndice(indiceGrupo) {
+      const { agrupadoOrdenado } = obterIndustriasOrdenadasAtuais();
+      const nomeProduto = Object.keys(agrupadoOrdenado)[indiceGrupo];
+      if (!nomeProduto) return;
+
+      abrirQRCodeRACelular(montarPayloadRA(`Produto: ${nomeProduto}`, 'industria', agrupadoOrdenado[nomeProduto]));
+    }
+
+    function regenerarQRCodeRACelular() {
+      if (!payloadAtualRACelular) return;
+      const qrBox = document.getElementById('ra-qrcode-container');
+      if (!qrBox) return;
+
+      const ehCoop = payloadAtualRACelular.tipo === 'cooperativa';
+      const pesosAtuais = ehCoop
+        ? {
+            p: Number(document.getElementById('coop-weight-preco')?.value ?? 60),
+            d: Number(document.getElementById('coop-weight-distancia')?.value ?? 40)
+          }
+        : {
+            p: Number(document.getElementById('weight-preco')?.value ?? 50),
+            d: Number(document.getElementById('weight-distancia')?.value ?? 30),
+            a: Number(document.getElementById('weight-avaliacao')?.value ?? 20)
+          };
+
+      const itensTabela = (payloadAtualRACelular.itens || []).slice(0, 5).map((it, idx) => {
+        const precoFmt = it.precoUnitario !== undefined && it.precoUnitario !== null
+          ? `${formatarMoedaBR(it.precoUnitario)}/${it.unidade || 'unid'}`
+          : '';
+        return {
+          p: it.pos ?? (idx + 1),
+          n: String(it.nome || '').trim().slice(0, 18),
+          pr: String(it.produto || payloadAtualRACelular.titulo || '').replace(/^Produto:\s*/i, '').trim().slice(0, 16),
+          prc: precoFmt.slice(0, 14),
+          s: Number(it.score ?? 0),
+          v: String(it.valorPrincipalFmt || '').trim().slice(0, 14),
+          d: String(it.detalheExtra || '').trim().slice(0, 26),
+          km: it.distanciaKm ?? '',
+          av: it.avaliacao ?? ''
+        };
+      });
+
+      const pacote = {
+        t: String(payloadAtualRACelular.titulo || 'Ranking').trim().slice(0, 24),
+        tp: payloadAtualRACelular.tipo || 'industria',
+        w: pesosAtuais,
+        i: itensTabela
+      };
+
+      const sep = URL_PAGINA_GITHUB_RA.includes('?') ? '&' : '?';
+      let urlCompleta = `${URL_PAGINA_GITHUB_RA}${sep}grafico=${encodeURIComponent(JSON.stringify(pacote))}`;
+
+      if (urlCompleta.length > 760) {
+        const pacoteCompacto = {
+          t: pacote.t.slice(0, 18),
+          tp: pacote.tp,
+          w: pacote.w,
+          i: itensTabela.map(({ p, n, pr, prc, s, v, km }) => ({ p, n: n.slice(0, 14), pr: pr.slice(0, 12), prc, s, v, km }))
+        };
+        urlCompleta = `${URL_PAGINA_GITHUB_RA}${sep}grafico=${encodeURIComponent(JSON.stringify(pacoteCompacto))}`;
+      }
+
+      qrBox.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: urlCompleta,
+          width: 220,
+          height: 220,
+          colorDark: '#071f18',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } else {
+        qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlCompleta)}" alt="QR Code GitHub" style="width:220px;height:220px;border-radius:8px;">`;
+      }
+    }
+
+    function abrirQRCodeRACelular(payload) {
+      payloadAtualRACelular = payload;
+      const sub = document.getElementById('ra-qr-subtitulo');
+      if (sub) sub.innerText = `Gráfico: "${payload.titulo}" — escaneie para abrir ${URL_PAGINA_GITHUB_RA}.`;
+      regenerarQRCodeRACelular();
+      document.getElementById('modal-ra-celular').style.display = 'flex';
     }
 
     function abaCooperativaEstaAtiva() {
@@ -2177,7 +2516,7 @@
       const graficos = capturarImagensDosGraficos(origemEl);
       const clone = origemEl.cloneNode(true);
       clone.querySelectorAll('canvas').forEach(c => c.parentElement?.parentElement?.remove());
-      clone.querySelectorAll('button, .btn-excluir-linha').forEach(b => b.remove());
+      clone.querySelectorAll('button, .btn-excluir-linha, .btn-ar-grafico').forEach(b => b.remove());
 
       const graficosHTML = graficos.length > 0
         ? `
@@ -2262,7 +2601,7 @@
       const idBusca = String(alvo?.empId || alvo?.id || '').trim();
       if (inputEmail && !inputEmail.value && idBusca) {
         try {
-          const resp = await fetch('/api/feed/empresas');
+          const resp = await fetch(`${API_BASE_URL}/api/feed/empresas`);
           if (resp.ok) {
             const lista = await resp.json();
             const registro = Array.isArray(lista)
@@ -2277,7 +2616,38 @@
 
       document.getElementById('modal-parceria').style.display = 'flex';
     }
-    
+
+    let acaoAposFeedbackEmail = null;
+
+    function mostrarFeedbackEmail({ titulo, mensagem, sucesso = true, aoContinuar = null }) {
+      const modal = document.getElementById('modal-feedback-email');
+      const icone = document.getElementById('feedback-email-icone');
+      const tituloEl = document.getElementById('feedback-email-titulo');
+      const mensagemEl = document.getElementById('feedback-email-mensagem');
+      const botao = document.getElementById('btn-feedback-email-ok');
+
+      if (!modal || !icone || !tituloEl || !mensagemEl || !botao) return;
+
+      icone.style.background = sucesso ? '#dcfce7' : '#fee2e2';
+      icone.style.color = sucesso ? '#15803d' : '#b91c1c';
+      icone.innerHTML = sucesso
+        ? '<i class="fa-solid fa-check"></i>'
+        : '<i class="fa-solid fa-triangle-exclamation"></i>';
+
+      tituloEl.textContent = titulo;
+      mensagemEl.textContent = mensagem;
+      botao.textContent = sucesso ? 'Continuar' : 'Entendi';
+      acaoAposFeedbackEmail = aoContinuar;
+      modal.style.display = 'flex';
+    }
+
+    function confirmarFeedbackEmail() {
+      fecharModal('modal-feedback-email');
+      const proximaAcao = acaoAposFeedbackEmail;
+      acaoAposFeedbackEmail = null;
+      if (typeof proximaAcao === 'function') proximaAcao();
+    }
+
     async function dispararPropostaEPerguntarAcordo() {
       const btnEnviar = document.getElementById('btn-enviar-proposta-email');
       const emailDigitado = document.getElementById('email-destino-real')?.value?.trim() || '';
@@ -2287,7 +2657,11 @@
       const emailDestino = emailSalvoAlvo || emailDigitado;
 
       if (!emailDestino || !emailDestino.includes('@')) {
-        alert("Informe um e-mail válido ou cadastre o e-mail da indústria.");
+        mostrarFeedbackEmail({
+          titulo: 'E-mail inválido',
+          mensagem: 'Informe um endereço de e-mail válido para enviar a proposta.',
+          sucesso: false
+        });
         return;
       }
 
@@ -2309,7 +2683,7 @@
       }
 
       try {
-        const resp = await fetch('/api/metricas/enviar-email', {
+        const resp = await fetch(`${API_BASE_URL}/api/metricas/enviar-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2329,13 +2703,21 @@
           throw new Error(dados.erro || 'Falha ao enviar e-mail.');
         }
 
-        alert(dados.mensagem || 'E-mail enviado com sucesso!');
         fecharModal('modal-parceria');
-        setTimeout(() => {
-          document.getElementById('modal-pergunta-acordo').style.display = 'flex';
-        }, 250);
+        mostrarFeedbackEmail({
+          titulo: 'E-mail enviado com sucesso!',
+          mensagem: dados.mensagem || `Sua proposta foi enviada para ${emailDestino}.`,
+          sucesso: true,
+          aoContinuar: () => {
+            document.getElementById('modal-pergunta-acordo').style.display = 'flex';
+          }
+        });
       } catch (err) {
-        alert('Erro ao enviar e-mail: ' + err.message);
+        mostrarFeedbackEmail({
+          titulo: 'Não foi possível enviar',
+          mensagem: 'Ocorreu um erro ao enviar o e-mail: ' + err.message,
+          sucesso: false
+        });
       } finally {
         if (btnEnviar) {
           btnEnviar.disabled = false;
@@ -2343,6 +2725,7 @@
         }
       }
     }
+
     function confirmarParceriaETrocarBotao() {
       fecharModal('modal-pergunta-acordo');
       const storageKey = tipoAlvoSelecionado === 'cooperativa'
@@ -2417,7 +2800,8 @@
         ? (alvo ? String(alvo.id) : String(empresaSelecionadaIndex))
         : String(empresaSelecionadaIndex);
 
-      processarConfirmacaoPontuacao({
+      const dadosConfirmacao = {
+        evento: 'ENTREGA_CONFIRMADA',
         id: idPontuacao,
         empId: alvo && alvo.empId ? String(alvo.empId) : (tipoAlvoSelecionado === 'cooperativa' ? String(empresaSelecionadaIndex) : ''),
         nome: alvo ? alvo.nome : '',
@@ -2429,7 +2813,15 @@
         date: dataAgendadaGlobal || hoje,
         pontosAdd: 10,
         ts: `${Date.now()}_${empresaSelecionadaIndex}`
-      });
+      };
+
+      processarConfirmacaoPontuacao(dadosConfirmacao);
+
+      try {
+        const canalSync = new BroadcastChannel('circularis_sync');
+        canalSync.postMessage(dadosConfirmacao);
+        canalSync.close();
+      } catch (_) {}
 
       atualizarRankingCustomizado();
       atualizarRankingCooperativas();
@@ -2459,7 +2851,6 @@
         const boxLiberado = document.getElementById('box-qrcode-liberado');
         boxLiberado.style.display = 'block';
 
-        const linkGitHubPages = "https://marianapires23.github.io/circularis/";
         const meuNomeConta = obterNomeContaAtual().slice(0, 35);
         const returnUrl = `${window.location.origin}${window.location.pathname}`;
 
@@ -2476,6 +2867,8 @@
         if (alvo) {
           params.set('nome', String(alvo.nome || '').slice(0, 35));
           params.set('dist', alvo.distanciaKm ?? '');
+          params.set('avaliacao', alvo.avaliacao ?? '');
+          params.set('score', alvo.scoreFinal ?? '');
 
           if (tipo === 'cooperativa') {
             params.set('custo', alvo.custoTotalCalculado ?? '');
@@ -2487,7 +2880,9 @@
           }
         }
 
-        const urlFinalQR = `${linkGitHubPages}?${params.toString()}`;
+        const sep = URL_PAGINA_QR_PEDIDO.includes('?') ? '&' : '?';
+        const urlFinalQR = `${URL_PAGINA_QR_PEDIDO}${sep}${params.toString()}`;
+
         boxLiberado.innerHTML = `
           <div style="display:flex; justify-content:center; margin: 18px 0;">
             <div id="qrcode"></div>
