@@ -15,8 +15,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-      <link rel="icon" type="image/png" href="img/circularis.png" />
-
+    <link rel="icon" type="image/png" href="img/circularis.png" />
 
     <style>
       /* ==========================================
@@ -498,50 +497,69 @@
   </head>
   <body>
     <!-- MENU LATERAL -->
-  <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
-    <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
-      <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
-    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  </button>
+    <button
+      class="hamburger-btn"
+      id="hamburgerBtn"
+      onclick="toggleSidebar()"
+      aria-label="Abrir/fechar menu"
+    >
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
 
-  <aside class="app-sidebar" id="appSidebar">
-    <div>
-      <a href="home.html" class="brand-sidebar">
-        <img src="img/circularis.png" alt="Circularis" onerror="this.style.display='none'">
-        <span>Circularis</span>
-      </a>
+    <aside class="app-sidebar" id="appSidebar">
+      <div>
+        <a href="home.html" class="brand-sidebar">
+          <img
+            src="img/circularis.png"
+            alt="Circularis"
+            onerror="this.style.display='none'"
+          />
+          <span>Circularis</span>
+        </a>
 
-      <p class="sidebar-label">Menu principal</p>
+        <p class="sidebar-label">Menu principal</p>
 
-      <ul class="sidebar-menu">
-        <li><a href="home.html"><i class="fa-solid fa-house"></i> Início</a></li>
+        <ul class="sidebar-menu">
+          <li>
+            <a href="home.html"><i class="fa-solid fa-house"></i> Início</a>
+          </li>
 
-        <li>
-          <a href="#" onclick="redirecionarPerfil(event)">
-            <i class="fa-solid fa-user"></i> Meu Perfil
-          </a>
-        </li>
-        <li><a href="rae.html"><i class="fa-solid fa-chart-line"></i> Indicadores Estratégicos</a></li>
-        <li><a href="carrinho.html"><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</a></li>
-        <li>
-          <a href="feed.html">
-            <i class="fa-solid fa-building"></i> Empresas e Cooperativas
-          </a>
-        </li>
-      </ul>
+          <li>
+            <a href="#" onclick="redirecionarPerfil(event)">
+              <i class="fa-solid fa-user"></i> Meu Perfil
+            </a>
+          </li>
+          <li>
+            <a href="rae.html"
+              ><i class="fa-solid fa-chart-line"></i> Indicadores Estratégicos</a
+            >
+          </li>
+          <li>
+            <a href="carrinho.html"
+              ><i class="fa-solid fa-cart-shopping"></i> Meu Carrinho</a
+            >
+          </li>
+          <li>
+            <a href="feed.html">
+              <i class="fa-solid fa-building"></i> Empresas e Cooperativas
+            </a>
+          </li>
+        </ul>
+      </div>
 
-    </div>
+      <div class="sidebar-footer">
+        <a href="login.html"
+          ><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta</a
+        >
+      </div>
+    </aside>
 
-    <div class="sidebar-footer">
-      <a href="login.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da Conta</a>
-    </div>
-
-  </aside>
-
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
     <!-- CONTEÚDO PRINCIPAL -->
     <div class="main-wrapper">
@@ -552,7 +570,7 @@
             style="color: #2e7d32; display: flex; align-items: center; gap: 8px"
           >
             <span>●</span> COOPERATIVA REGISTRADA
-        </div>
+          </div>
         </div>
 
         <h1 class="hero-title">Configurações da Cooperativa</h1>
@@ -718,7 +736,9 @@
 
                 <!-- CAMPO SELECT ADICIONADO: TIPO DE TAXA -->
                 <div class="form-group">
-                  <label for="inp-tipo-taxa-servico">Tipo da Taxa de Serviço:</label>
+                  <label for="inp-tipo-taxa-servico"
+                    >Tipo da Taxa de Serviço:</label
+                  >
                   <select id="inp-tipo-taxa-servico" required>
                     <option value="">Selecione a modalidade...</option>
                     <option value="distancia">Por Distância (R$/km)</option>
@@ -861,359 +881,385 @@
       <span id="toast-message">Perfil atualizado com sucesso!</span>
     </div>
 
-<script>
-  const API_BASE_URL = "https://circulariscompleto.onrender.com";
-  // DECLARAR A FUNÇÃO TOAST NO INÍCIO DO SCRIPT
-  let toastTimeout;
-  function showToast(message, type = "success") {
-    const toast = document.getElementById("toast");
-    const messageEl = document.getElementById("toast-message");
-    if (!toast || !messageEl) return;
+    <script>
+      const API_BASE_URL = "https://circulariscompleto.onrender.com";
 
-    messageEl.textContent = message;
-    toast.classList.toggle("error", type === "error");
-    toast.classList.add("show");
+      let toastTimeout;
+      function showToast(message, type = "success") {
+        const toast = document.getElementById("toast");
+        const messageEl = document.getElementById("toast-message");
+        if (!toast || !messageEl) return;
 
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-      toast.classList.remove("show");
-    }, 3500);
-  }
+        messageEl.textContent = message;
+        toast.classList.toggle("error", type === "error");
+        toast.classList.add("show");
 
-  // ==========================================
-  // 1. DADOS E VARIÁVEIS GLOBAIS
-  // ==========================================
-  const usuarioLogado = JSON.parse(
-    localStorage.getItem("usuarioCirculaRis") ||
-    localStorage.getItem("usuario") ||
-    "null"
-  );
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3500);
+      }
 
-  let idusuario =
-    localStorage.getItem("id_usu") ||
-    localStorage.getItem("id_usuario") ||
-    (usuarioLogado && (usuarioLogado.id || usuarioLogado.id_usu));
-
-  if (idusuario === "null" || idusuario === "undefined" || !idusuario) {
-    idusuario = null;
-  }
-
-  let arquivosAnexados = [];
-  let fotoBase64 = "";
-  let perfilExistente = false;
-
-  // ==========================================
-  // 2. CONTROLE DO MENU LATERAL (SIDEBAR)
-  // ==========================================
-  const sidebar = document.getElementById("appSidebar");
-  const sidebarOverlay = document.getElementById("sidebarOverlay");
-  const hamburgerBtn = document.getElementById("hamburgerBtn");
-
-  function atualizarBotaoMenu(aberto) {
-    if (!hamburgerBtn) return;
-    hamburgerBtn.setAttribute("aria-expanded", String(aberto));
-    hamburgerBtn.setAttribute(
-      "aria-label",
-      aberto ? "Fechar menu" : "Abrir menu"
-    );
-  }
-
-  function openSidebar() {
-    if (window.innerWidth <= 768) {
-      document.body.classList.add("sidebar-open");
-      document.body.classList.remove("sidebar-collapsed");
-    } else {
-      document.body.classList.remove("sidebar-collapsed");
-      document.body.classList.remove("sidebar-open");
-    }
-    atualizarBotaoMenu(true);
-  }
-
-  function closeSidebar() {
-    if (window.innerWidth <= 768) {
-      document.body.classList.remove("sidebar-open");
-    } else {
-      document.body.classList.add("sidebar-collapsed");
-      document.body.classList.remove("sidebar-open");
-    }
-    atualizarBotaoMenu(false);
-  }
-
-  function toggleSidebar() {
-    const mobile = window.innerWidth <= 768;
-    const aberto = mobile
-      ? document.body.classList.contains("sidebar-open")
-      : !document.body.classList.contains("sidebar-collapsed");
-
-    if (aberto) closeSidebar();
-    else openSidebar();
-  }
-
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 768) {
-      document.body.classList.remove("sidebar-open");
-      atualizarBotaoMenu(
-        !document.body.classList.contains("sidebar-collapsed")
+      // ==========================================
+      // 1. DADOS E VARIÁVEIS GLOBAIS
+      // ==========================================
+      const usuarioLogado = JSON.parse(
+        localStorage.getItem("usuarioCirculaRis") ||
+          localStorage.getItem("usuario") ||
+          "null"
       );
-    } else {
-      document.body.classList.remove("sidebar-collapsed");
-      atualizarBotaoMenu(document.body.classList.contains("sidebar-open"));
-    }
-  });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeSidebar();
-  });
+      let idusuario =
+        localStorage.getItem("id_usu") ||
+        localStorage.getItem("id_usuario") ||
+        (usuarioLogado && (usuarioLogado.id || usuarioLogado.id_usu));
 
-  // ==========================================
-  // 3. PRÉ-VISUALIZAÇÃO DA FOTO DE PERFIL
-  // ==========================================
-  function previewFotoPerfil(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      showToast("Por favor, selecione uma imagem válida.", "error");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      showToast("A imagem deve ter no máximo 5MB.", "error");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      fotoBase64 = e.target.result;
-      const img = document.getElementById("img-avatar-preview");
-      const icon = document.getElementById("icon-avatar-placeholder");
-
-      if (img && icon) {
-        img.src = fotoBase64;
-        img.style.display = "block";
-        icon.style.display = "none";
+      if (idusuario === "null" || idusuario === "undefined" || !idusuario) {
+        idusuario = null;
       }
-    };
-    reader.readAsDataURL(file);
-  }
 
-  // ==========================================
-  // 4. GERENCIAMENTO DE ARQUIVOS / CONTRATOS (PDFs)
-  // ==========================================
-  function gerenciarArquivosAnexados(event) {
-    const files = Array.from(event.target.files);
+      let arquivosAnexados = [];
+      let fotoBase64 = "";
+      let perfilExistente = false;
 
-    files.forEach((file) => {
-      if (!arquivosAnexados.some((f) => f.nome === file.name)) {
-        arquivosAnexados.push({
-          nome: file.name,
-          tamanho: (file.size / 1024 / 1024).toFixed(2) + " MB",
-          tipo: file.type,
-        });
+      // ==========================================
+      // 2. CONTROLE DO MENU LATERAL (SIDEBAR)
+      // ==========================================
+      const sidebar = document.getElementById("appSidebar");
+      const sidebarOverlay = document.getElementById("sidebarOverlay");
+      const hamburgerBtn = document.getElementById("hamburgerBtn");
+
+      function atualizarBotaoMenu(aberto) {
+        if (!hamburgerBtn) return;
+        hamburgerBtn.setAttribute("aria-expanded", String(aberto));
+        hamburgerBtn.setAttribute(
+          "aria-label",
+          aberto ? "Fechar menu" : "Abrir menu"
+        );
       }
-    });
 
-    renderizarListaArquivos();
-  }
+      function openSidebar() {
+        if (window.innerWidth <= 768) {
+          document.body.classList.add("sidebar-open");
+          document.body.classList.remove("sidebar-collapsed");
+        } else {
+          document.body.classList.remove("sidebar-collapsed");
+          document.body.classList.remove("sidebar-open");
+        }
+        atualizarBotaoMenu(true);
+      }
 
-  function removerArquivo(index) {
-    arquivosAnexados.splice(index, 1);
-    renderizarListaArquivos();
-  }
+      function closeSidebar() {
+        if (window.innerWidth <= 768) {
+          document.body.classList.remove("sidebar-open");
+        } else {
+          document.body.classList.add("sidebar-collapsed");
+          document.body.classList.remove("sidebar-open");
+        }
+        atualizarBotaoMenu(false);
+      }
 
-  function renderizarListaArquivos() {
-    const container = document.getElementById("lista-arquivos");
-    if (!container) return;
+      function toggleSidebar() {
+        const mobile = window.innerWidth <= 768;
+        const aberto = mobile
+          ? document.body.classList.contains("sidebar-open")
+          : !document.body.classList.contains("sidebar-collapsed");
 
-    container.innerHTML = "";
+        if (aberto) closeSidebar();
+        else openSidebar();
+      }
 
-    if (arquivosAnexados.length === 0) {
-      container.innerHTML = `<span style="font-size:0.8rem; color:#8fa396;">Nenhum arquivo anexado ainda.</span>`;
-      return;
-    }
+      function redirecionarPerfil(event) {
+        if (event) event.preventDefault();
+        window.location.href = "perfil-cooperativa.html";
+      }
 
-    arquivosAnexados.forEach((arq, idx) => {
-      const item = document.createElement("div");
-      item.className = "file-item";
-
-      const icone = arq.nome.endsWith(".pdf")
-        ? "fa-file-pdf"
-        : "fa-file-lines";
-
-      item.innerHTML = `
-        <span>
-          <i class="fa-solid ${icone}"></i> 
-          ${arq.nome} <small style="opacity:0.75; font-weight:normal;">(${arq.tamanho})</small>
-        </span>
-        <button type="button" class="btn-remove-file" onclick="removerArquivo(${idx})" title="Remover arquivo">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      `;
-      container.appendChild(item);
-    });
-  }
-
-  // ==========================================
-  // 5. CARREGAR DADOS DO PERFIL E CATEGORIAS
-  // ==========================================
-  async function carregarCategorias() {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/categorias`);
-      if (!res.ok) throw new Error("Erro ao buscar categorias");
-
-      const categorias = await res.json();
-      const select = document.getElementById("inp-categoria");
-      if (!select) return;
-
-      select.innerHTML = '<option value="">Selecione uma categoria...</option>';
-
-      categorias.forEach((cat) => {
-        const option = document.createElement("option");
-        option.value = cat.nome_cat;
-        option.textContent = cat.nome_cat;
-        select.appendChild(option);
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
+          document.body.classList.remove("sidebar-open");
+          atualizarBotaoMenu(
+            !document.body.classList.contains("sidebar-collapsed")
+          );
+        } else {
+          document.body.classList.remove("sidebar-collapsed");
+          atualizarBotaoMenu(document.body.classList.contains("sidebar-open"));
+        }
       });
-    } catch (err) {
-      console.error("Erro ao carregar categorias:", err);
-    }
-  }
 
-  async function carregarPerfilCooperativa() {
-    if (!idusuario) {
-      showToast("Usuário não identificado. Faça login para continuar.", "error");
-      return;
-    }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeSidebar();
+      });
 
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/cooperativa/perfil?id_usu=${encodeURIComponent(idusuario)}`
-      );
-      if (!response.ok) throw new Error("Erro ao carregar dados do perfil");
+      // ==========================================
+      // 3. PRÉ-VISUALIZAÇÃO DA FOTO DE PERFIL
+      // ==========================================
+      function previewFotoPerfil(event) {
+        const file = event.target.files[0];
+        if (!file) return;
 
-      const dados = await response.json();
+        if (!file.type.startsWith("image/")) {
+          showToast("Por favor, selecione uma imagem válida.", "error");
+          return;
+        }
 
-      if (dados) {
-        perfilExistente = true;
+        if (file.size > 5 * 1024 * 1024) {
+          showToast("A imagem deve ter no máximo 5MB.", "error");
+          return;
+        }
 
-        // 1. Dados do Cadastro
-        document.getElementById("inp-nome-coop").value = dados.nome_cooperativa || "";
-        document.getElementById("inp-localizacao").value = dados.localizacao || "";
-        document.getElementById("inp-telefone").value = dados.telefone || "";
-        document.getElementById("inp-email").value = dados.email || "";
-        document.getElementById("inp-descricao").value = dados.descricao || "";
-
-        // 2. Foto
-        if (dados.foto_perfil) {
-          fotoBase64 = dados.foto_perfil;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          fotoBase64 = e.target.result;
           const img = document.getElementById("img-avatar-preview");
           const icon = document.getElementById("icon-avatar-placeholder");
+
           if (img && icon) {
             img.src = fotoBase64;
             img.style.display = "block";
             icon.style.display = "none";
           }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ==========================================
+      // 4. GERENCIAMENTO DE ARQUIVOS / CONTRATOS (PDFs)
+      // ==========================================
+      function gerenciarArquivosAnexados(event) {
+        const files = Array.from(event.target.files);
+
+        files.forEach((file) => {
+          if (!arquivosAnexados.some((f) => f.nome === file.name)) {
+            arquivosAnexados.push({
+              nome: file.name,
+              tamanho: (file.size / 1024 / 1024).toFixed(2) + " MB",
+              tipo: file.type,
+            });
+          }
+        });
+
+        renderizarListaArquivos();
+      }
+
+      function removerArquivo(index) {
+        arquivosAnexados.splice(index, 1);
+        renderizarListaArquivos();
+      }
+
+      function renderizarListaArquivos() {
+        const container = document.getElementById("lista-arquivos");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        if (arquivosAnexados.length === 0) {
+          container.innerHTML = `<span style="font-size:0.8rem; color:#8fa396;">Nenhum arquivo anexado ainda.</span>`;
+          return;
         }
 
-        // 3. Serviços, Taxas e Categoria
-        document.getElementById("inp-servicos").value = dados.servicos || "";
-        document.getElementById("inp-taxa-fixa").value = dados.taxa_fixa ?? "";
-        document.getElementById("inp-taxa-servico").value = dados.taxa_servico ?? "";
-        document.getElementById("inp-tipo-taxa-servico").value = dados.tipo_taxa_servico || "";
+        arquivosAnexados.forEach((arq, idx) => {
+          const item = document.createElement("div");
+          item.className = "file-item";
 
-        const elemCat = document.getElementById("inp-categoria");
-        if (elemCat) elemCat.value = dados.categoria || dados.taxa_triagem || "";
+          const icone = arq.nome.endsWith(".pdf")
+            ? "fa-file-pdf"
+            : "fa-file-lines";
 
-        // 4. Limites de Operação e Logística
-        document.getElementById("inp-qtd-min").value = dados.qtd_minima ?? "";
-        document.getElementById("inp-qtd-max").value = dados.qtd_maxima ?? "";
-        document.getElementById("inp-peso-min").value = dados.peso_minimo ?? "";
-        document.getElementById("inp-peso-max").value = dados.peso_maximo ?? "";
-        document.getElementById("inp-logistica").value = dados.logistica || "";
-        document.getElementById("inp-info-adicionais").value = dados.info_adicionais || "";
+          item.innerHTML = `
+            <span>
+              <i class="fa-solid ${icone}"></i>
+              ${arq.nome} <small style="opacity:0.75; font-weight:normal;">(${arq.tamanho})</small>
+            </span>
+            <button type="button" class="btn-remove-file" onclick="removerArquivo(${idx})" title="Remover arquivo">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          `;
+          container.appendChild(item);
+        });
+      }
 
-        if (Array.isArray(dados.arquivos)) {
-          arquivosAnexados = dados.arquivos;
-          renderizarListaArquivos();
+      // ==========================================
+      // 5. CARREGAR DADOS DO PERFIL E CATEGORIAS
+      // ==========================================
+      async function carregarCategorias() {
+        try {
+          const res = await fetch(`${API_BASE_URL}/api/categorias`);
+          if (!res.ok) throw new Error("Erro ao buscar categorias");
+
+          const categorias = await res.json();
+          const select = document.getElementById("inp-categoria");
+          if (!select) return;
+
+          select.innerHTML =
+            '<option value="">Selecione uma categoria...</option>';
+
+          categorias.forEach((cat) => {
+            const option = document.createElement("option");
+            option.value = cat.nome_cat;
+            option.textContent = cat.nome_cat;
+            select.appendChild(option);
+          });
+        } catch (err) {
+          console.error("Erro ao carregar categorias:", err);
         }
       }
-    } catch (err) {
-      console.error("Erro na integração com o Banco:", err);
-    }
-  }
 
-  // ==========================================
-  // 6. SALVAR DADOS DO PERFIL
-  // ==========================================
-  async function salvarPerfilCooperativa(e) {
-    if (e) e.preventDefault();
+      async function carregarPerfilCooperativa() {
+        if (!idusuario) {
+          showToast(
+            "Usuário não identificado. Faça login para continuar.",
+            "error"
+          );
+          return;
+        }
 
-    if (!idusuario) {
-      showToast("Sessão inválida. Faça login novamente.", "error");
-      return;
-    }
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/api/cooperativa/perfil?id_usu=${encodeURIComponent(idusuario)}`
+          );
+          if (!response.ok) throw new Error("Erro ao carregar dados do perfil");
 
-    const selectCategoria = document.getElementById("inp-categoria");
-    const rawCategoria = selectCategoria ? selectCategoria.value : "";
-    const taxaTriagemNumerica = !isNaN(parseFloat(rawCategoria))
-      ? parseFloat(rawCategoria)
-      : null;
+          const dados = await response.json();
 
-    const dadosCooperativa = {
-      id_usuario: parseInt(idusuario, 10),
-      foto_perfil: fotoBase64 || null,
-      nome_cooperativa: document.getElementById("inp-nome-coop").value,
-      localizacao: document.getElementById("inp-localizacao").value,
-      telefone: document.getElementById("inp-telefone").value,
-      email: document.getElementById("inp-email").value,
-      descricao: document.getElementById("inp-descricao").value,
-      servicos: document.getElementById("inp-servicos").value,
-      taxa_fixa: document.getElementById("inp-taxa-fixa").value || null,
-      taxa_servico: document.getElementById("inp-taxa-servico").value || null,
-      tipo_taxa_servico: document.getElementById("inp-tipo-taxa-servico").value || null,
-      taxa_triagem: taxaTriagemNumerica,
-      qtd_minima: document.getElementById("inp-qtd-min").value || null,
-      qtd_maxima: document.getElementById("inp-qtd-max").value || null,
-      peso_minimo: document.getElementById("inp-peso-min").value || null,
-      peso_maximo: document.getElementById("inp-peso-max").value || null,
-      logistica: document.getElementById("inp-logistica").value,
-      info_adicionais: document.getElementById("inp-info-adicionais").value,
-      arquivos: arquivosAnexados,
-    };
+          if (dados) {
+            perfilExistente = true;
 
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/cooperativa/perfil`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dadosCooperativa),
+            // 1. Dados do Cadastro
+            document.getElementById("inp-nome-coop").value =
+              dados.nome_cooperativa || "";
+            document.getElementById("inp-localizacao").value =
+              dados.localizacao || "";
+            document.getElementById("inp-telefone").value = dados.telefone || "";
+            document.getElementById("inp-email").value = dados.email || "";
+            document.getElementById("inp-descricao").value =
+              dados.descricao || "";
+
+            // 2. Foto
+            if (dados.foto_perfil) {
+              fotoBase64 = dados.foto_perfil;
+              const img = document.getElementById("img-avatar-preview");
+              const icon = document.getElementById("icon-avatar-placeholder");
+              if (img && icon) {
+                img.src = fotoBase64;
+                img.style.display = "block";
+                icon.style.display = "none";
+              }
+            }
+
+            // 3. Serviços, Taxas e Categoria
+            document.getElementById("inp-servicos").value = dados.servicos || "";
+            document.getElementById("inp-taxa-fixa").value =
+              dados.taxa_fixa ?? "";
+            document.getElementById("inp-taxa-servico").value =
+              dados.taxa_servico ?? "";
+            document.getElementById("inp-tipo-taxa-servico").value =
+              dados.tipo_taxa_servico || "";
+
+            const elemCat = document.getElementById("inp-categoria");
+            if (elemCat) {
+              elemCat.value =
+                dados.categoria_material || dados.categoria || "";
+            }
+
+            // 4. Limites de Operação e Logística
+            document.getElementById("inp-qtd-min").value =
+              dados.qtd_minima ?? "";
+            document.getElementById("inp-qtd-max").value =
+              dados.qtd_maxima ?? "";
+            document.getElementById("inp-peso-min").value =
+              dados.peso_minimo ?? "";
+            document.getElementById("inp-peso-max").value =
+              dados.peso_maximo ?? "";
+            document.getElementById("inp-logistica").value =
+              dados.logistica || "";
+            document.getElementById("inp-info-adicionais").value =
+              dados.info_adicionais || "";
+
+            if (Array.isArray(dados.arquivos)) {
+              arquivosAnexados = dados.arquivos;
+              renderizarListaArquivos();
+            }
+          }
+        } catch (err) {
+          console.error("Erro na integração com o Banco:", err);
+        }
+      }
+
+      // ==========================================
+      // 6. SALVAR DADOS DO PERFIL
+      // ==========================================
+      async function salvarPerfilCooperativa(e) {
+        if (e) e.preventDefault();
+
+        if (!idusuario) {
+          showToast("Sessão inválida. Faça login novamente.", "error");
+          return;
+        }
+
+        const selectCategoria = document.getElementById("inp-categoria");
+        const categoriaSelecionada = selectCategoria
+          ? selectCategoria.value
+          : "";
+
+        const dadosCooperativa = {
+          id_usuario: parseInt(idusuario, 10),
+          foto_perfil: fotoBase64 || null,
+          nome_cooperativa: document.getElementById("inp-nome-coop").value,
+          localizacao: document.getElementById("inp-localizacao").value,
+          telefone: document.getElementById("inp-telefone").value,
+          email: document.getElementById("inp-email").value,
+          descricao: document.getElementById("inp-descricao").value,
+          servicos: document.getElementById("inp-servicos").value,
+          categoria_material: categoriaSelecionada || null,
+          taxa_fixa: document.getElementById("inp-taxa-fixa").value || null,
+          taxa_servico:
+            document.getElementById("inp-taxa-servico").value || null,
+          tipo_taxa_servico:
+            document.getElementById("inp-tipo-taxa-servico").value || null,
+          taxa_triagem: null,
+          qtd_minima: document.getElementById("inp-qtd-min").value || null,
+          qtd_maxima: document.getElementById("inp-qtd-max").value || null,
+          peso_minimo: document.getElementById("inp-peso-min").value || null,
+          peso_maximo: document.getElementById("inp-peso-max").value || null,
+          logistica: document.getElementById("inp-logistica").value,
+          info_adicionais: document.getElementById("inp-info-adicionais").value,
+          arquivos: arquivosAnexados,
+        };
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/cooperativa/perfil`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dadosCooperativa),
+          });
+
+          const resultado = await response.json();
+
+          if (!response.ok) {
+            showToast(
+              "Erro no banco: " + (resultado.error || "Erro ao salvar"),
+              "error"
+            );
+            return;
+          }
+
+          if (perfilExistente) {
+            showToast("Perfil atualizado com sucesso!", "success");
+          } else {
+            showToast("Perfil cadastrado com sucesso!", "success");
+            perfilExistente = true;
+          }
+        } catch (err) {
+          console.error("Erro no envio:", err);
+          showToast("Erro na conexão com o servidor.", "error");
+        }
+      }
+
+      // Inicialização da página
+      window.addEventListener("DOMContentLoaded", async () => {
+        await carregarCategorias();
+        await carregarPerfilCooperativa();
       });
-
-      const resultado = await response.json();
-
-      if (!response.ok) {
-        showToast(
-          "Erro no banco: " + (resultado.error || "Erro ao salvar"),
-          "error"
-        );
-        return;
-      }
-
-      if (perfilExistente) {
-        showToast("Perfil atualizado com sucesso!", "success");
-      } else {
-        showToast("Perfil cadastrado com sucesso!", "success");
-        perfilExistente = true;
-      }
-    } catch (err) {
-      console.error("Erro no envio:", err);
-      showToast("Erro na conexão com o servidor.", "error");
-    }
-  }
-
-  // Inicialização da página
-  window.addEventListener("DOMContentLoaded", async () => {
-    await carregarCategorias();
-    await carregarPerfilCooperativa();
-  });
-</script>
+    </script>
   </body>
 </html>

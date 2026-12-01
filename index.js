@@ -710,6 +710,7 @@ app.get("/api/cooperativa/perfil", async (req, res) => {
         COALESCE(NULLIF(p.descricao, ''), c.descricao) AS descricao,
         p.foto_perfil,
         p.servicos,
+        p.categoria_material,
         p.taxa_fixa,
         p.taxa_servico,
         p.tipo_taxa_servico,
@@ -761,7 +762,8 @@ app.post("/api/cooperativa/perfil", async (req, res) => {
     arquivos,
   } = req.body;
 
-  const toNum = (v) => (v !== "" && v !== null && v !== undefined && !isNaN(Number(v)) ? Number(v) : null);
+  const toNum = (v) =>
+    v !== "" && v !== null && v !== undefined && !isNaN(Number(v)) ? Number(v) : null;
 
   const categoriaFinal =
     categoria_material || (isNaN(Number(taxa_triagem)) ? taxa_triagem : null);
