@@ -48,43 +48,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ==========================================
-  // 2. CONTROLE DO SIDEBAR
-  // ==========================================
-  const hamburgerBtn = document.getElementById("hamburgerBtn");
-
-  function atualizarBotaoMenu(aberto) {
-    if (!hamburgerBtn) return;
-    hamburgerBtn.setAttribute("aria-expanded", String(aberto));
-  }
-  function openSidebar() {
-    if (window.innerWidth <= 768) {
-      document.body.classList.add("sidebar-open");
-      document.body.classList.remove("sidebar-collapsed");
-    } else {
-      document.body.classList.remove("sidebar-collapsed");
-      document.body.classList.remove("sidebar-open");
-    }
-    atualizarBotaoMenu(true);
-  }
-  function closeSidebar() {
-    if (window.innerWidth <= 768) {
-      document.body.classList.remove("sidebar-open");
-    } else {
-      document.body.classList.add("sidebar-collapsed");
-      document.body.classList.remove("sidebar-open");
-    }
-    atualizarBotaoMenu(false);
-  }
-  window.toggleSidebar = function () {
-    if (document.body.classList.contains("sidebar-open") || !document.body.classList.contains("sidebar-collapsed")) {
-      closeSidebar();
-    } else {
-      openSidebar();
-    }
-  };
-  window.closeSidebar = closeSidebar;
-
-  // ==========================================
   // 3. UPLOAD DE LOGO DA EMPRESA
   // ==========================================
   let imagemBase64 = null;
