@@ -897,6 +897,9 @@
       } else {
         document.body.classList.toggle('sidebar-collapsed');
       }
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 300);
     }
 
     function closeSidebar() {
