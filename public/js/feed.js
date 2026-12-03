@@ -859,7 +859,7 @@ function solicitarIndicadoresCoopDireto(event, empIndex) {
 
   const coopId = registrarSolicitacaoIndicadoresCoop(emp);
   if (coopId) {
-    window.location.href = `metricas.html?coop_id=${encodeURIComponent(coopId)}`;
+    window.location.href = `rae.html?coop_id=${encodeURIComponent(coopId)}`;
   } else {
     window.location.href = 'rae.html';
   }
