@@ -662,6 +662,66 @@
       color: #0d47a1;
       font-size: 0.9rem;
     }
+
+html, body { overflow-x: hidden; }
+.main-wrapper { min-width: 0; }
+.content-section { min-width: 0; }
+
+/* Modais nunca passam da tela */
+.modal-box { max-height: 90vh; overflow-y: auto; }
+.modal-actions { flex-wrap: wrap; }
+
+/* Tabelas rolam na horizontal sem quebrar o layout */
+.metrics-table { min-width: 820px; }
+.metrics-table td .btn-partner,
+.metrics-table td .btn-agendar,
+.metrics-table td .btn-qrcode { white-space: nowrap; }
+
+/* Tablet e abaixo */
+@media (max-width: 1024px) {
+  .header-section { padding: 28px 28px 24px 70px; }
+  .content-section { padding: 24px 24px; }
+  div[style*="width: 260px"] { width: 100% !important; }
+}
+
+/* Celular */
+@media (max-width: 768px) {
+  .header-section { padding: 72px 16px 20px; }   /* espaço para o botão hambúrguer */
+  .top-status { margin-bottom: 16px; }
+  .hero-title { font-size: 1.5rem; }
+  .hero-subtitle { font-size: 0.85rem; margin-bottom: 16px; }
+
+  .custom-weights-panel { padding: 14px 14px; }
+  .slider-group { flex-wrap: wrap; gap: 6px 10px; }
+  .slider-group label { min-width: 0; width: 100%; font-size: 0.9rem; }
+  .slider-group input[type="range"] { flex: 1; min-width: 0; }
+
+  .content-section { padding: 16px 12px; }
+  .table-card { padding: 14px; margin-bottom: 20px; }
+
+  .view-toggle-bar { gap: 10px; }
+  .tab-btn { flex: 1 1 100%; justify-content: center; padding: 11px 14px; font-size: 0.88rem; }
+  .export-actions-bar { margin-left: 0; width: 100%; }
+  .btn-export-pdf { width: 100%; justify-content: center; }
+
+  .toast-pontuacao { flex-wrap: wrap; gap: 8px; font-size: 0.85rem; }
+
+  /* cards de cada produto */
+  #container-tabelas-industria > div { padding: 14px !important; }
+  div[style*="min-width: 320px"] { min-width: 0 !important; width: 100%; }
+  .winner-banner { padding: 14px; }
+  .winner-banner div[style*="text-align: right"] { text-align: left !important; }
+
+  .modal-box { width: 94%; padding: 20px; }
+  .modal-actions button { flex: 1 1 100%; }
+}
+
+/* Celulares pequenos */
+@media (max-width: 400px) {
+  .hero-title { font-size: 1.3rem; }
+  .brand-sidebar { font-size: 18px; }
+}
+    
   </style>
 </head>
 <body>
