@@ -857,7 +857,6 @@
 </head>
 <body>
 
-  <!-- MENU LATERAL -->
   <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Abrir/fechar menu">
     <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke-width="2">
       <path d="M4 6h16M4 12h16M4 18h16" />
@@ -909,8 +908,6 @@
         <div class="status-badge">
           <span style="color:#2e7d32;">●</span> <span id="badge-conta-ativa">PLATAFORMA ATIVA</span>
         </div>
-        <div style="display:flex; align-items:center; gap:20px;">
-        </div>
       </div>
 
       <h1 class="hero-title">Análise de Métricas & Desempenho</h1>
@@ -920,18 +917,24 @@
       <section class="custom-weights-panel" id="panel-sliders-industria">
         <div class="slider-group">
           <label>💰 Importância do Preço:</label>
-          <input type="range" id="weight-preco" min="0" max="100" value="50" oninput="atualizarRankingCustomizado()">
-          <span class="slider-value" id="val-preco">50%</span>
+          <div class="slider-control-row">
+            <input type="range" id="weight-preco" min="0" max="100" value="50" oninput="atualizarRankingCustomizado()">
+            <span class="slider-value" id="val-preco">50%</span>
+          </div>
         </div>
         <div class="slider-group">
           <label>📍 Importância da Distância:</label>
-          <input type="range" id="weight-distancia" min="0" max="100" value="30" oninput="atualizarRankingCustomizado()">
-          <span class="slider-value" id="val-distancia">30%</span>
+          <div class="slider-control-row">
+            <input type="range" id="weight-distancia" min="0" max="100" value="30" oninput="atualizarRankingCustomizado()">
+            <span class="slider-value" id="val-distancia">30%</span>
+          </div>
         </div>
         <div class="slider-group">
           <label>⭐ Importância da Avaliação:</label>
-          <input type="range" id="weight-avaliacao" min="0" max="100" value="20" oninput="atualizarRankingCustomizado()">
-          <span class="slider-value" id="val-avaliacao">20%</span>
+          <div class="slider-control-row">
+            <input type="range" id="weight-avaliacao" min="0" max="100" value="20" oninput="atualizarRankingCustomizado()">
+            <span class="slider-value" id="val-avaliacao">20%</span>
+          </div>
         </div>
       </section>
 
@@ -939,13 +942,17 @@
       <section class="custom-weights-panel" id="panel-sliders-cooperativa" style="display: none;">
         <div class="slider-group">
           <label>💰 Importância do Preço:</label>
-          <input type="range" id="coop-weight-preco" min="0" max="100" value="60" oninput="atualizarRankingCooperativas()">
-          <span class="slider-value" id="coop-val-preco">60%</span>
+          <div class="slider-control-row">
+            <input type="range" id="coop-weight-preco" min="0" max="100" value="60" oninput="atualizarRankingCooperativas()">
+            <span class="slider-value" id="coop-val-preco">60%</span>
+          </div>
         </div>
         <div class="slider-group">
           <label>📍 Importância da Distância:</label>
-          <input type="range" id="coop-weight-distancia" min="0" max="100" value="40" oninput="atualizarRankingCooperativas()">
-          <span class="slider-value" id="coop-val-distancia">40%</span>
+          <div class="slider-control-row">
+            <input type="range" id="coop-weight-distancia" min="0" max="100" value="40" oninput="atualizarRankingCooperativas()">
+            <span class="slider-value" id="coop-val-distancia">40%</span>
+          </div>
         </div>
       </section>
     </header>
