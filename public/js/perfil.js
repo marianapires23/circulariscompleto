@@ -398,8 +398,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       container.innerHTML = produtos.map((prod) => {
         const eVenda = prod.negociacao === true || prod.negociacao === "true";
-        const negociacaoTexto = eVenda ? "Venda" : "Doação / Troca";
-        const badgeClass = eVenda ? "badge-venda" : "badge-doacao";
+        const negociacaoTexto = eVenda ? "Venda" : "Venda";
+        const badgeClass = eVenda ? "badge-venda" : "badge-venda";
 
         const precoVal = parseFloat(prod.preco);
         const precoFormatado = !isNaN(precoVal) && precoVal > 0
